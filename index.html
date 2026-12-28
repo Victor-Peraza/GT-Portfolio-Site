@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#071633">
   <meta name="description" content="Explore Victor Peraza’s Georgia Tech studio in stop-motion clay.">
   <title>Tech Square · Victor Peraza</title>
-  <link rel="stylesheet" href="stage.css?v=a59277143a1f">
+  <link rel="stylesheet" href="stage.css?v=9f4902fd3ef7">
   <link rel="stylesheet" href="silhouette.css">
   <script>document.documentElement.classList.add("pending-set");if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('starting')</script>
 
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="channel.css">
   <script src="channel.js?v=6202869216d1" defer></script>
   <script src="desk-hd.js?v=3d55d38dc649" defer></script>
-  <script src="stage.js?v=16bff5c5af94" defer></script>
+  <script src="stage.js?v=589bb5e58ea6" defer></script>
 </head>
 <body>
   <main aria-label="Victor Peraza’s Tech Square portfolio" id="theatre">
@@ -33,7 +33,7 @@
         <div id="runway" aria-hidden="true"><div id="rail"><canvas id="rays" aria-hidden="true" hidden></canvas><canvas id="outrider" aria-hidden="true" hidden></canvas></div></div>
         <div id="remains" aria-hidden="true"></div>
         <div id="performance">
-          
+
           <canvas id="terminal" aria-hidden="true" width="240" height="168" hidden></canvas>
         </div>
         <canvas id="deskHD" hidden aria-hidden="true"></canvas>
@@ -115,9 +115,11 @@
       const loading=document.getElementById('preparing')
       const transport=document.getElementById('transport')
       const options=document.getElementById('options')
-      document.addEventListener('pointerdown',event=>{
+      function dismissOutside(event){
         if(options.open&&!options.contains(event.target))options.open=false
-      })
+      }
+      document.addEventListener('pointerdown',dismissOutside)
+      document.addEventListener('focusin',dismissOutside)
       options.addEventListener('click',event=>{
         const action=event.target.closest('button')
         if(!action)return
@@ -163,18 +165,46 @@
           }
         })
       }
-      // Navigation and the finished scene survive a failed deferred player.
+      // The reference camera is 1702 by 3694. Extra room around the sign edges makes the touch targets easier to hit.
+      const boxes = [[4,1030,344,146],[4,1177,344,127],[4,1306,344,153],[574,2245,567,177]]
+      document.querySelectorAll('[data-detail]').forEach((button,i)=>{
+        const [x,y,w,h] = boxes[i]
+        Object.assign(button.style,{left:100*x/1702+'%',top:100*y/3694+'%',width:100*w/1702+'%',height:100*h/3694+'%'})
+
+      })
+
+      // The portfolio remains usable if the animation scripts fail.
       window.addEventListener('DOMContentLoaded',()=>{
         if(main.hasAttribute('data-player'))return
-        document.documentElement.classList.remove('starting','pending-set')
+        document.documentElement.classList.remove('starting')
         main.classList.remove('playing','unpacking')
         main.classList.add('static-set')
-        document.getElementById('hotspots').inert=false
+        const links=document.getElementById('hotspots')
         const base=document.querySelector('#plates .still')
-        if(base.complete&&!base.naturalWidth)base.src='finish.webp'
+        const notice=document.getElementById('notice')
+        links.inert=true
         loading.hidden=true
         retry.hidden=false
-        document.getElementById('notice').textContent='Animation unavailable. The portfolio menu is ready.'
+        function ready(){
+          main.classList.remove('unavailable')
+          document.documentElement.classList.remove('pending-set')
+          links.inert=false
+          notice.textContent='Animation unavailable. The portfolio menu is ready.'
+        }
+        function failed(){
+          if(base.getAttribute('src')!=='finish.webp'){
+            base.src='finish.webp'
+            return
+          }
+          main.classList.add('unavailable')
+          notice.textContent='The set could not load. Open the menu to explore.'
+        }
+        base.addEventListener('load',ready)
+        base.addEventListener('error',failed)
+        if(base.complete)base.naturalWidth?ready():failed()
+        window.addEventListener('online',()=>{
+          if(base.complete&&!base.naturalWidth)base.src='square.webp'
+        })
       })
       const titles={bio:'I’m Victor',contact:'Get in touch',projects:'Projects'}
       // Browser tab focus may reveal just the outer edge of a magnified sign.
@@ -191,7 +221,11 @@
         card.scrollTop=0
         document.getElementById('close').focus({preventScroll:true})
       }
-      document.getElementById('list').addEventListener('click',()=>openPage('bio'))
+      document.getElementById('list').addEventListener('click',()=>{
+        // Native dialog dismissal restores focus to this visible control.
+        options.querySelector('summary').focus({preventScroll:true})
+        openPage('bio')
+      })
       document.getElementById('close').addEventListener('click',()=>card.close())
       document.querySelectorAll('[data-detail],[data-open]').forEach(b=>
         b.addEventListener('click',()=>openPage(b.dataset.detail||b.dataset.open)))

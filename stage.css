@@ -275,14 +275,17 @@ noscript p{padding:10px}noscript a{color:inherit}
 @media (orientation:landscape) and (max-height:530px){
   #theatre.zoomed{
     --dock:0px;
+    --side:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
     --view-width:calc(100vw - var(--dock) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
     --detail-width:min(calc(var(--view-width) - 14px),calc((var(--h) - var(--top) - var(--bottom)) * 1.6));
     flex-direction:row;
   }
   #theatre.zoomed .screen{
     width:auto;height:100%;flex:1 1 0;min-width:0;
-    padding-left:calc(var(--inspection) * .09 + env(safe-area-inset-left,0px));
-    padding-right:calc(var(--inspection) * .09 + env(safe-area-inset-right,0px));
+    padding-inline:calc(var(--inspection) * .09 + var(--side));
+  }
+  #theatre.zoomed #surround{
+    width:max(100vw,calc(118% + 2 * var(--side)))
   }
 }
 

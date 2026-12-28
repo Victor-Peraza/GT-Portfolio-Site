@@ -1,5 +1,6 @@
 (() => {
   'use strict'
+  if(typeof stageArt==='undefined')return // Use the inline static portfolio.
   const el = id => document.getElementById(id)
   const stage = el('theatre'), frame = el('screen'), picture = el('stage')
   const film = el('intro'), play = el('transport'), detail = el('card')
@@ -44,6 +45,7 @@
       }
       sceneReady=true
       fitDayPlate()
+      if(stage.classList.contains('unavailable'))el('retry').hidden=true
       stage.classList.remove('unavailable')
       document.documentElement.classList.remove('pending-set')
       if(state==='ready')reveal(stage.dataset.end)
@@ -804,7 +806,12 @@ function bridgeClock(turn,now){
   requestAnimationFrame(tick)
 }
 function actionAt(t){
-  if(entryPending||runIn)return
+  if(entryPending||runIn){
+    // The offstage approach has no video timestamp. Restore its frozen
+    // pose after changing reels or resizing, without advancing it.
+    if(!runIn&&chaseFrame<0)renderChase(chaseFrame)
+    return
+  }
   const n=Math.floor(t*30+.0001)
   if(opening){
     // Hand off only when the decoded pose and the drawn pose agree.
@@ -1204,6 +1211,7 @@ new ResizeObserver(fitApproach).observe(picture)
   function stopDesk(){
     if(pendingSound===buddy)clearPlaybackRequest()
     generation++
+    if(!switching)relay.pause()
     cancelApproach()
     pauseCountdown()
     cat.hidden=true
@@ -1362,12 +1370,19 @@ new ResizeObserver(fitApproach).observe(picture)
   const relay=new Audio()
   const poses=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,17,19,20,13,13,13,13,13,6,6,6,10,10,11,11,11,11,11,11,10,10,0,0,0,0]
   relay.preload='none'
-  relay.src='switch.wav'
+  relay.src='switch.wav?v=61c741dcff89'
   relay.muted=true
   let clickContext, clickTrack, preparingKeys, takeSource, takeGain
+  // On Apple devices use the same native media route as the audible
+  // intro and cat. Keep the existing sample clock where it is available.
+  const nativeKeys=/Apple/.test(navigator.vendor)||/iPhone|iPad|iPod/.test(navigator.userAgent)||!(window.AudioContext||window.webkitAudioContext)||location.protocol==='file:'
   let keyBytes
   function warmKeys(){
-    if(location.protocol==='file:'||clickTrack||preparingKeys)return
+    if(nativeKeys){
+      relay.preload='auto'
+      return
+    }
+    if(clickTrack||preparingKeys)return
     if(!keyBytes)keyBytes=fetch(relay.src,{priority:'low'}).then(r=>{
       if(!r.ok)throw Error('Keyboard track unavailable')
       return r.arrayBuffer()
@@ -1376,7 +1391,7 @@ new ResizeObserver(fitApproach).observe(picture)
   }
   function primeKeys(){
     const AudioEngine=window.AudioContext||window.webkitAudioContext
-    if(!AudioEngine||location.protocol==='file:')return
+    if(nativeKeys)return
     try{
       if(!clickContext)clickContext=new AudioEngine({latencyHint:'interactive'})
       if(clickContext.state!=='running')clickContext.resume().catch(()=>{})
@@ -1385,15 +1400,24 @@ new ResizeObserver(fitApproach).observe(picture)
         if(!buf)throw Error('Try native playback')
         return clickContext.decodeAudioData(buf)
       }).then(track=>{
-        // Lift only the seven original keystrokes. Leave the switch and
-        // ballast at their recorded levels, with no added or repeated hits.
-        const samples=track.getChannelData(0)
-        for(let j=0;j<Math.min(samples.length,Math.floor(1.79*track.sampleRate));j++){
-          samples[j]*=1+Math.min(1,(1.79-j/track.sampleRate)*40)
-        }
         clickTrack=track
       }).catch(()=>{preparingKeys=null})
     }catch{} // The native WAV player remains available.
+  }
+  function armSwitch(quick){
+    // A play request made later in the camera animation may no longer
+    // carry the robot tap's permission. Prime that exact element now.
+    relay.pause()
+    if(relay.error)relay.load()
+    if(relay.currentTime)relay.currentTime=0
+    if(!audible)return
+    relay.muted=false
+    if(quick||nativeKeys||!clickTrack||clickContext?.state!=='running'){
+      relay.preload='auto'
+      relay.play().catch(()=>{})
+      relay.pause()
+    }
+    if(!quick)primeKeys()
   }
   function playKeys(){
     if(!clickTrack||clickContext?.state!=='running')return false
@@ -1650,7 +1674,6 @@ new ResizeObserver(fitApproach).observe(picture)
     }
     // Retry failed image requests instead of decoding a broken element again.
     if(!dark)loadNight()
-    if(kind==='fly')prepareFlight(!dark)
     // The full plates already contain the current chair. Only the masked
     // robot and cat exposures change, including during video handoff.
     const pausedIdle=quick&&kind==='idle'&&buddy.hasAttribute('src')
@@ -1661,11 +1684,12 @@ new ResizeObserver(fitApproach).observe(picture)
     ]
     if(!quick&&kind==='idle'&&usingClock())assets.push(stageArt.load(groom(!dark),0))
     if(!quick||pausedIdle)assets.push(resumeLayers(queuedTime||buddy.currentTime))
+    // A paused video may paint just once after the seek. Keep the current
+    // exposure intact until its opposite lighting layer is decoded too.
+    if(kind==='fly')assets.push(prepareFlight(!dark))
     const posesReady=Promise.all(assets).then(images=>images.every(Boolean))
-    if(!quick){
-      updateButtons()
-      if(audible)primeKeys()
-    }
+    armSwitch(quick)
+    if(!quick)updateButtons()
     const failed=()=>{
       if(token!==relayToken)return
       endSwitch(false)
@@ -1682,6 +1706,12 @@ new ResizeObserver(fitApproach).observe(picture)
       if(quick){
         const at=queuedTime||buddy.currentTime
         endSwitch(true)
+        // When motion is off there is no typing shot. Play only the
+        // mechanical switch and lamp tail, still honoring the mute button.
+        if(audible){
+          relay.currentTime=1.8
+          relay.play().catch(()=>{})
+        }
         if(pausedIdle){
           roomFrame(at,true)
           if(stage.classList.contains('detailed'))stage.classList.add('alive')
@@ -1735,8 +1765,14 @@ new ResizeObserver(fitApproach).observe(picture)
             if(sampled)audioStart=clickContext.currentTime
             else if(!audible)fallback=true
             else{
-              relay.muted=!(audible)
-              relay.play().catch(()=>{progress=performance.now();fallback=true})
+              relay.muted=false
+              relay.play().catch(()=>{
+                if(token!==relayToken||fallback)return
+                progress=performance.now()
+                sampled=playKeys()
+                if(sampled)audioStart=clickContext.currentTime
+                else fallback=true
+              })
             }
           }
         }
@@ -1746,7 +1782,7 @@ new ResizeObserver(fitApproach).observe(picture)
         if(start){
           const audio=sampled?clickContext.currentTime-audioStart:relay.currentTime
           if(!fallback&&audio>lastAudio){progress=now;lastAudio=audio}
-          if(!fallback&&(sampled||!relay.ended)&&((!sampled&&relay.error)||now-progress>240)){
+          if(!fallback&&(sampled||!relay.ended)&&((!sampled&&relay.error)||now-progress>(lastAudio?300:1400))){
             relay.pause()
             if(sampled)stopKeys()
             progress=now
@@ -1817,13 +1853,6 @@ new ResizeObserver(fitApproach).observe(picture)
   }
 
 
-  // The reference camera is 1702 by 3694. Extra room around the sign edges makes the touch targets easier to hit.
-  const boxes = [[4,1030,344,146],[4,1177,344,127],[4,1306,344,153],[574,2245,567,177]]
-  document.querySelectorAll('[data-detail]').forEach((button,i)=>{
-    const [x,y,w,h] = boxes[i]
-    Object.assign(button.style,{left:100*x/1702+'%',top:100*y/3694+'%',width:100*w/1702+'%',height:100*h/3694+'%'})
-
-  })
   if(typeof setupChannel==='function')
     setupChannel(()=>kind==='idle'&&sceneReady&&state==='ready'&&active&&!document.hidden&&!switching&&!detail.open)
   function reveal(reason){
