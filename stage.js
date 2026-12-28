@@ -59,7 +59,6 @@
     activity.title=active?'Pause animation':'Resume animation'
     activity.setAttribute('aria-label',activity.title)
     activity.classList.toggle('rest',!active)
-    if(lightQueued)reportLight()
   }
 
   // Keep the native 30 fps chase and the 24 fps stop-motion takes on
@@ -137,9 +136,8 @@
     }
     draw(start)
   }
-  let deferFly=false
   function flyDue(){
-    return !flyFinished&&!deferFly&&rescueState!=='pending'
+    return !flyFinished&&rescueState!=='pending'
   }
   function catAvailable(){
     return kind==='idle'&&state==='ready'&&sceneReady&&active&&
@@ -193,7 +191,6 @@
   }
   function planWork(){
     flyFinished=false
-    deferFly=false
     scene('idle')
     queuedTime=0
     buddy.loop=false
@@ -542,10 +539,7 @@ new ResizeObserver(fitApproach).observe(picture)
     active=!active
     updateButtons()
     if(active)settle()
-    else{
-      stopDesk()
-      if(lightQueued&&kind==='idle'&&!incomingFly())changeLight()
-    }
+    else stopDesk()
   })
   let hasPlayed=false
   let introReady=false, playAttempt=0, detailLoading=false
@@ -671,45 +665,9 @@ new ResizeObserver(fitApproach).observe(picture)
     for(let y=0;y<84;y+=4)crt.fillRect(0,y,120,1)
     crt.restore()
   }
-  const lightStatus=document.createElement('div')
-  lightStatus.id='light-status'
-  lightStatus.setAttribute('role','status')
-  lightStatus.hidden=true
-  lightStatus.style.cssText='position:fixed;z-index:4;pointer-events:none;left:50%;transform:translateX(-50%);top:calc(var(--top) + 8px);max-width:80vw;width:max-content;text-align:center;color:var(--paper);background:#061327ed;border:1px solid #ffbf5570;border-radius:16px;padding:6px 12px;font:600 13px/1.3 system-ui,sans-serif'
-  stage.append(lightStatus)
-  let lightQueued=false
-  function reportLight(){
-    lightStatus.hidden=!lightQueued
-    const target=dark?'daylight':'night lighting'
-    lightStatus.textContent=!lightQueued?'':!active?'Resume for '+target:
-      'Switching to '+target+(kind==='idle'&&!incomingFly()?' after this action':' after this scene')
-  }
-  function incomingFly(){
-    return kind==='idle'&&flyDue()&&buddy.currentTime>=approachStart
-  }
-  function clearLightQueue(){
-    lightQueued=false
-    reportLight()
-    power.removeAttribute('aria-busy')
-  }
-  // Only cut to the breaker when both hands are clear and the cat is seated.
-  function atDesk(t){
-    return kind==='idle'&&!buddy.seeking&&buddy.readyState>=2&&
-      (t<6.35||(t>=15.9&&t<18.1)||t>=27.92)&&!(flyDue()&&t>=approachStart)
-  }
   function cueDesk(t){
     if(kind!=='idle'||state!=='ready'||switching||insertWait||detail.open||
        buddy.seeking||buddy.paused||document.hidden)return
-    // The queued switch owns this lap only. Restore the entire fly entry
-    // after the idle loop rolls over, including after a paused light swap.
-    if(deferFly&&t<6.35){
-      deferFly=false
-      buddy.loop=!flyDue()
-    }
-    if(lightQueued&&atDesk(t)){
-      changeLight()
-      return
-    }
     // Keep the 15 s wall clock running. Return to typing at a match point
     // only when the next gesture would overlap the scheduled rescue.
     if(timer&&rescueState==='pending'&&buddy.readyState>=2){
@@ -724,30 +682,18 @@ new ResizeObserver(fitApproach).observe(picture)
     prepareRoom(!dark)
     if(!sceneReady||switching||insertWait||state!=='ready'||detail.open||document.hidden)return
     const quick=!active||motion.matches
-    // A paused idle pose can change its lighting in place. Never replace
-    // a running story, including its travelling entrance, with a desk pose.
-    if(kind!=='idle'||incomingFly()||(!quick&&!atDesk(buddy.currentTime))){
-      if(kind==='idle'&&flyDue()&&!incomingFly()&&buddy.currentTime>=18.1){
-        deferFly=true
-        buddy.loop=true
-      }
-      lightQueued=true
-      power.setAttribute('aria-busy','true')
-      reportLight()
-      return
-    }
-    clearLightQueue()
+    // Interrupt any reel at its current media time. The breaker is a
+    // separate insert. endSwitch seeks the opposite lighting take back
+    // to the interrupted frame, including during the fly and rescue.
     const token=++relayToken
     switching=true
-    clearSides()
-    beam.hidden=true
     power.setAttribute('aria-busy','true')
     stopDesk()
     // Retry failed image requests instead of decoding a broken element again.
     loadNight()
     // The full plates already contain the current chair. Only the masked
     // robot and cat exposures change, including during video handoff.
-    const pausedIdle=quick&&buddy.hasAttribute('src')
+    const pausedIdle=quick&&kind==='idle'&&buddy.hasAttribute('src')
     const posesReady=quick?(pausedIdle?Promise.all([
       hdDesk.prepare(!dark),idleSheets[+!dark].decode().catch(()=>false)
     ]).then(()=>false):false):Promise.all([
@@ -779,6 +725,9 @@ new ResizeObserver(fitApproach).observe(picture)
         settle()
         return
       }
+      // Keep the entire paused exposure until the insert can paint.
+      clearSides()
+      beam.hidden=true
       releaseRoom();stage.classList.add('cutaway')
       relay.currentTime=0
       relay.muted=!audible
@@ -974,7 +923,6 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!sceneReady)loadPlate()
     stage.classList.remove('unavailable')
     hasPlayed=false
-    clearLightQueue()
     endSwitch(false,true)
     const token=++version
     stopDesk()
