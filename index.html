@@ -26,7 +26,7 @@
           <div class="after-dark"></div><div class="paint-grain"></div>
         </div>
         <div id="plinth" aria-hidden="true"></div>
-        <div id="plates"><img class="still" src="square.webp" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" src="night.webp" alt="" fetchpriority="low"></div>
+        <div id="plates"><img class="still" src="square.webp" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" data-src="night.webp" alt="" fetchpriority="low"></div>
         <video id="intro" playsinline muted preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
         <video id="buddy" playsinline muted preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
         <div id="runway" aria-hidden="true"><div id="rail"><canvas id="rays" aria-hidden="true" hidden></canvas><canvas id="outrider" aria-hidden="true" hidden></canvas></div></div>
@@ -52,6 +52,8 @@
         </nav>
       </div>
     </div>
+    <div id="preparing" role="status" hidden>Setting the stage…</div>
+    <button id="retry" type="button" hidden>Retry animation</button>
     <div id="controls">
       <button type="button" id="transport" aria-controls="intro">
         <svg class="again" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.2 11a8 8 0 1 1 1.9 6"/></svg>
@@ -97,6 +99,34 @@
     // The navigation must also work while the deferred animation files load.
     ;(() => {
       const card=document.getElementById('card')
+      const main=document.getElementById('theatre')
+      const retry=document.getElementById('retry')
+      const loading=document.getElementById('preparing')
+      const transport=document.getElementById('transport')
+      retry.addEventListener('click',()=>location.reload())
+      if(document.documentElement.classList.contains('starting')){
+        loading.hidden=false
+        transport.querySelector('span').textContent='Skip intro'
+        transport.addEventListener('click',()=>{
+          if(!main.hasAttribute('data-player')){
+            main.dataset.skip='true'
+            loading.textContent='Loading the studio…'
+          }
+        })
+      }
+      // Navigation and the finished scene survive a failed deferred player.
+      window.addEventListener('DOMContentLoaded',()=>{
+        if(main.hasAttribute('data-player'))return
+        document.documentElement.classList.remove('starting','pending-set')
+        main.classList.remove('playing','unpacking')
+        main.classList.add('static-set')
+        document.getElementById('hotspots').inert=false
+        const base=document.querySelector('#plates .still')
+        if(base.complete&&!base.naturalWidth)base.src='finish.webp'
+        loading.hidden=true
+        retry.hidden=false
+        document.getElementById('notice').textContent='Animation unavailable. The portfolio menu is ready.'
+      })
       const titles={bio:'I’m Victor',contact:'Get in touch',projects:'Projects'}
       // Browser tab focus may reveal just the outer edge of a magnified sign.
       document.getElementById('hotspots').addEventListener('focusin',e=>{
@@ -122,6 +152,6 @@
       })
     })()
   </script>
-  <noscript><p>Victor Peraza · <a href="mailto:victorperaza918@gmail.com">Email</a> · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
+  <noscript><style>#controls,#hotspots{display:none}</style><p>Victor Peraza · <a href="mailto:victorperaza918@gmail.com">Email</a> · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
 </body>
 </html>

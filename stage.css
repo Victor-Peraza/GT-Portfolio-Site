@@ -211,3 +211,95 @@ noscript p{padding:10px}noscript a{color:inherit}
   mask-image:linear-gradient(to right,transparent,black 4% 96%,transparent),linear-gradient(to bottom,transparent,black 5% 95%,transparent);
 }
 #theatre.detailed.alive[data-scene="idle"] #buddy{opacity:0}
+
+/* Finish the last held pose on the same surfaces used by the live room. */
+#theatre.playing.seat-ready #deskHD:not([hidden]),
+#theatre.playing.seat-ready #idleCat:not([hidden]){
+  display:block;opacity:var(--seat-opacity)
+}
+#theatre.playing.set-ready :is(#plates,.still){visibility:visible}
+#theatre.playing.set-ready #wings{display:none}
+
+#preparing,#retry{
+  position:absolute;top:calc(12px + var(--top));left:50%;transform:translateX(-50%);
+  padding:8px 14px;background:#061735e8;color:#ffeabd;z-index:3;border-radius:18px;
+  font-size:14px;line-height:1.4;white-space:nowrap;pointer-events:none
+}
+#retry{pointer-events:auto;min-height:44px;cursor:pointer}
+#night:not([src]),#preparing[hidden],#retry[hidden],
+.static-set :is(#controls>:not(#list),#biscuit,#power,#intro,#wings,#plinth){display:none}
+.static-set #controls{justify-content:center}
+
+@media(max-height:360px){
+  #card[open]{max-height:calc(100% - 18px);padding:6px 16px 9px}
+  #card .top{position:absolute;right:11px;top:6px}
+  #card .label{display:none}
+  #card nav{margin:0 48px 0 0}
+  #card h1{font-size:23px;margin:5px 0}
+  #card a,#card p{font-size:15px;line-height:1.35}
+  #card #contact:not([hidden]){display:flex;flex-wrap:wrap;column-gap:20px}
+  #card #contact a{display:flex;align-items:center;min-height:44px;padding:0}
+  #contact a:first-child{width:100%}
+}
+
+
+/* Fade in the final still only over the settled street, above the opening
+   canvas. Leave the studio, sign posts, and train with the original take. */
+@supports (mask-image:linear-gradient(transparent,black)){
+  #theatre.playing.seat-ready:not(.set-ready) #plates{
+    visibility:visible;z-index:1;
+    mask-image:linear-gradient(to bottom,
+      transparent 49%,rgb(0 0 0 / var(--shop-reveal,0)) 51% 75%,
+      rgb(0 0 0 / var(--road-reveal,0)) 78% 82%,
+      rgb(0 0 0 / var(--bench-reveal,0)) 83% 87%,transparent 88%);
+  }
+  #theatre.playing.seat-ready:not(.set-ready) #plates .still{
+    visibility:visible;
+    pointer-events:none;
+  }
+}
+
+/* The menu remains a full-size alternative when the painted signs are
+   closer than a finger width. Keep the original hit areas on the artwork. */
+#card nav button{min-width:52px;min-height:44px;padding:0 6px}
+#card nav{column-gap:8px}
+@media (max-height:790px), (max-width:370px), (pointer:coarse){
+  #controls #list svg{display:none}
+  #controls #list::after{content:'Menu';font-size:13px}
+  #controls #list{min-width:46px;padding:0 4px}
+}
+@media (max-width:350px){
+  #controls #transport span{display:none}
+}
+@media (max-height:530px), (max-width:370px){
+  #card[open]{display:flex;flex-direction:column}
+  #card[open]>*{flex:none}
+  #card .top{order:-2}
+  #card nav{order:-1;border-top:0;border-bottom:1px solid #9e6f4f5e;margin:6px 0;padding:0}
+}
+
+/* Keep the close-up pannable, with the first view spanning at least
+   the left signs through the chair. Reserve a separate landscape rail. */
+#theatre.zoomed{--detail-width:min(1600px,max(100vw,min(134vw,calc(var(--h)*.855))))}
+#theatre.zoomed .screen{--inspection:var(--detail-width)}
+#theatre.zoomed .stage{--width:var(--detail-width)}
+@media (orientation:landscape) and (max-height:530px){
+  #theatre.zoomed{
+    --dock:54px;
+    --view-width:calc(100vw - var(--dock) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+    --detail-width:min(calc(var(--view-width) - 14px),calc((var(--h) - var(--top) - var(--bottom)) * 1.6));
+    flex-direction:row;padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
+  }
+  #theatre.zoomed .screen{width:auto;height:100%;flex:1 1 0;min-width:0}
+  #theatre.zoomed #controls{
+    position:static;width:var(--dock);height:100%;margin:0;padding:0;gap:0;
+    flex-flow:column wrap;justify-content:center;align-content:center;
+  }
+  #theatre.zoomed #controls #transport span{display:none}
+  #theatre.zoomed #controls #transport{padding:0}
+  #theatre.zoomed #surround{width:max(118%,var(--view-width))}
+  #theatre.zoomed #runway{inset-inline:min(-9%,calc(50% - var(--view-width) / 2))}
+}
+@media (orientation:landscape) and (max-height:219px){
+  #theatre.zoomed{--dock:96px}
+}
