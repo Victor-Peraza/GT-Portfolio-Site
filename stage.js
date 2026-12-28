@@ -850,6 +850,21 @@ function paintFlight(c,atlas,time,cssWidth,spanX=1,spanY=1){
  c.restore()
 }
 
+// Compile the fallback's gradient, blending and texture paths before
+// the narrow miss/contact window. Never show a warm-up frame.
+if(touchFlight)nativeAtlas.addEventListener('load',()=>{
+  const prepare=()=>{
+    const surface=document.createElement('canvas')
+    surface.width=320;surface.height=695
+    const ctx=surface.getContext('2d')
+    if(!ctx)return
+    paintFlight(ctx,nativeAtlas,310/30,360)
+    paintFlight(ctx,nativeAtlas,315/30,360)
+    paintFlight(ctx,nativeAtlas,345/30,360)
+  }
+  if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:4000})
+  else setTimeout(prepare,250)
+},{once:true})
 return (c,n,a,b)=>{
   if(!nativeAtlas.naturalWidth||n<305||n>353)return false
   paintFlight(c,nativeAtlas,n/30,360,a,b)
