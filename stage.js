@@ -89,9 +89,17 @@
   function primeSwitch(rank=1){
     if(!active||navigator.connection?.saveData||document.hidden||coldRows||rescueState==='pending')return
     loadNight()
-    stageArt.load('desk-night-0.webp',rank)
+    stageArt.load('desk-night-0.webp',rank).then(sheet=>{if(sheet&&!switching)hdDesk.prepare(true)})
     stageArt.load('nap-switch-0.webp',rank)
     if(dark)stageArt.load('nap-switch-1.webp',rank)
+    if(kind==='idle'&&usingClock()){
+      // changeLight awaits the destination groom atlas before frame zero.
+      stageArt.load(groom(!dark),rank)
+      // Bytes alone do not guarantee a decoded plate. The live switch
+      // still validates both images and handles eviction or failed loads.
+      const next=dark?picture.querySelector('#plates .still'):nightPlate
+      next?.decode().catch(()=>{})
+    }
   }
   const sleepKeys={"on":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,18,18],"off":[18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,15,20,12,11,10,21,22,23,24,2,2,2,2,25,26,27,28,0]}
   function sleep(i,amount){
@@ -479,16 +487,10 @@
       flyFinished=true
       if(!dark&&!slowReels)primeSwitch(4)
     }
-    const arriving=kind==='idle'&&flyDue()&&desktopFlight.matches&&!runner.hidden
+    const arriving=kind==='idle'&&flyDue()&&!runner.hidden
     scene(kind==='idle'&&flyDue()?'fly':'idle')
     source()
-    if(arriving){
-      // Hold the last exterior pose during the brief media swap. Never
-      // leave the fly suspended if the next take fails to arrive.
-      runner.hidden=false
-      runner.style.display='block'
-      entryHold=setTimeout(()=>{endEntryHold();runner.hidden=true},200)
-    }
+    if(arriving)bridgeEntry()
     settle()
   })
 // Project the exported pre-contact beam trajectories out to the browser edge.
@@ -507,7 +509,6 @@ const launch=[[773,515],[1072,561],[1328,615],[1514,663],[1629,701]]
 const entering=[[-36,885,32],[-25.11980960781322,890.754358933316,32.157106032646084],[-14.252066038522736,896.4169166189419,32.31104909757522],[-3.4092161150248366,901.8958718091877,32.45866622707047],[7.3962933397841875,907.0994232563628,32.59679445341486],[18.15201550300805,911.9357697127774,32.72227080889147],[28.845503551750458,916.3131099307411,32.83193232578334],[39.4643106631151,920.1396426625641,32.92261603637353],[49.99599001420571,923.3235666605561,32.99115897294508],[60.42809478212598,925.7730806770268,33.03439816778106]]
 // Extend the filmed velocity backwards from the first fly pose.
 // Extra desktop backdrop adds travel time, never speed.
-const desktopFlight=matchMedia('(hover: hover) and (pointer: fine)')
 const entryX=entering[0][0]*800/565, entryY=entering[0][1]*1736/1226
 const entryDX=(entering[1][0]-entering[0][0])*30*800/565
 const entryDY=(entering[1][1]-entering[0][1])*30*1736/1226
@@ -516,7 +517,7 @@ function fitApproach(){
   const width=picture.getBoundingClientRect().width
   const margin=width?400*(innerWidth/width-1):0
   // Wake the frame loop while the insect is still fully offscreen.
-  approachStart=desktopFlight.matches?28-Math.max(1,(margin+96)/entryDX):27
+  approachStart=28-Math.max(1,(margin+96)/entryDX)
   resetRay()
 }
 const carry=new Image()
@@ -535,10 +536,97 @@ function handoffCheck(){
     releaseTimer=setTimeout(handoffCheck,Math.max(5,1000*left/buddy.playbackRate))
   }
 }
-let lastSlot='', lastSide='', entryHold=0
+let lastSlot='', lastSide='', entryHold=null
+// The idle element changes source at 28 s. Carry three steps of the
+// approach through the decoder swap. Join the decoded first
+// poses on the same 30 Hz path.
+const leadSteps=3
+function entryPoint(sample){
+  let x,y,z
+  if(sample<0){
+    const t=-sample/30
+    x=entryX-entryDX*t-13*(1-Math.cos(4.4*t))+5*(1-Math.cos(7.1*t))
+    y=entryY-(entryDY-55)/3.1*Math.sin(3.1*t)-10*Math.sin(5.5*t)
+      -72*(1-Math.exp(-2*t))**2
+    z=entering[0][2]
+  }else{
+    const i=Math.min(9,Math.floor(sample)),a=entering[i],b=entering[i+1]||a,f=sample-i
+    x=(a[0]+(b[0]-a[0])*f)*800/565
+    y=(a[1]+(b[1]-a[1])*f)*1736/1226
+    z=a[2]+(b[2]-a[2])*f
+  }
+  return [x,y,z*800/360*1.11]
+}
+function drawEntry(sample,wing){
+  if(!insect.naturalWidth)return
+  const tile=(wing%10+10)%10,tag='insect'+dark+':'+tile
+  if(lastSide!==tag){
+    lastSide=tag
+    if(runner.width!==128||runner.height!==128)runner.width=runner.height=128
+    side.clearRect(0,0,128,128)
+    side.drawImage(insect,tile*128,dark?128:0,128,128,0,0,128,128)
+  }
+  if(entryHold?.motion)return
+  const [x,y,w]=entryPoint(sample)
+  runner.style.left=(x-w/2)*100/800+'%'
+  runner.style.top=(y-w/2)*100/1736+'%'
+  runner.style.width=w*100/800+'%'
+  runner.style.height=w*100/1736+'%'
+  if(runner.hidden)runner.hidden=false
+}
+const bridgeSample=i=>i<=1?i:3-2*Math.exp((1-i)/2)
+// Keep the same stop-motion cadence when the video layer takes an
+// extra refresh to raster. The compositor can advance this transform
+// while the main thread prepares the first masked native video frame.
+function moveEntry(bridge){
+  if(!runner.animate||!document.timeline)return
+  const [ox,oy,w]=entryPoint(-leadSteps)
+  const keys=[]
+  for(let step=-leadSteps;step<=10;step++){
+    const [x,y,width]=entryPoint(bridgeSample(step))
+    const dx=(x-ox)*100/w,dy=(y-oy)*100/w
+    keys.push({transform:'translate3d('+dx+'%,'+dy+'%,0) scale('+width/w+')',easing:'steps(1,end)'})
+  }
+  try{
+    bridge.motion=runner.animate(keys,{duration:(keys.length-1)*1000/30,fill:'both'})
+    if(document.timeline.currentTime!=null)bridge.motion.startTime=document.timeline.currentTime
+  }catch{bridge.motion?.cancel();bridge.motion=null}
+}
 function endEntryHold(){
-  clearTimeout(entryHold);entryHold=0
+  entryHold?.motion?.cancel()
+  if(entryHold?.raf)cancelAnimationFrame(entryHold.raf)
+  entryHold=null
   runner.style.removeProperty('display')
+}
+function bridgeEntry(){
+  const bridge=entryHold={start:performance.now(),raf:0,step:-leadSteps}
+  // The previous source can still have a late rescue mask position.
+  // Assign this before loadeddata can make the first film frame visible.
+  lastSlot='fly0'
+  buddy.style.maskPosition='0% 0%'
+  runner.hidden=false
+  runner.style.display='block'
+  drawEntry(-leadSteps,-leadSteps)
+  moveEntry(bridge)
+  function advance(){
+    if(entryHold!==bridge)return
+    const elapsed=performance.now()-bridge.start
+    if(kind!=='fly'||state!=='ready'||switching||!active||detail.open||
+       document.hidden||buddy.error||elapsed>1200){
+      endEntryHold()
+      if(!stage.classList.contains('alive'))runner.hidden=true
+      return
+    }
+    const phase=bridge.motion?.currentTime??elapsed
+    const step=Math.floor(phase*.03+.0001)-leadSteps
+    if(step!==bridge.step){
+      bridge.step=step
+      // Ease down only on an unusually late first packet.
+      drawEntry(bridgeSample(step),step)
+    }
+    bridge.raf=requestAnimationFrame(advance)
+  }
+  bridge.raf=requestAnimationFrame(advance)
 }
 function clearSides(){
   if(entryHold)endEntryHold()
@@ -549,8 +637,9 @@ function clearSides(){
 }
 function trackSides(time){
   if(entryHold){
-    if(kind==='fly'&&state==='ready'&&!switching&&!stage.classList.contains('alive'))return
-    endEntryHold()
+    if(kind!=='fly'||state!=='ready'||switching||!active||detail.open||
+       document.hidden||buddy.error||buddy.seeking||time*30+.0001>=10)endEntryHold()
+    else if(entryHold.raf&&(!stage.classList.contains('alive')||time*30+.0001<1))return
   }
   const approach=kind==='idle'&&flyDue()&&time>=approachStart&&time<=28
   if((kind==='idle'&&!approach)||buddy.readyState<2||switching||state!=='ready'||!stage.classList.contains('alive')){
@@ -560,36 +649,39 @@ function trackSides(time){
   const chase=kind==='fly'
   const frame=Math.max(0,Math.floor(time*(chase?30:24)+.0001))
   const slot=Math.min(chase?98:137,Math.floor(frame/(chase?5:4)))
-  if(lastSlot!==kind+slot){
+  if(!approach&&lastSlot!==kind+slot){
     lastSlot=kind+slot
     buddy.style.maskPosition=(slot%10*100/9)+'% '+(Math.floor(slot/10)*100/(chase?9:13))+'%'
   }
   let x,y,w,h,u,v,tile,atlas,sourceHeight
   const tick=frame>>1
   if(approach){
-    w=h=entering[0][2]*800/360*1.11
-    tile=128;v=dark?128:0;atlas=insect
-    if(desktopFlight.matches){
-      const step=Math.max(0,Math.ceil((28-time)*30-.0001))
-      const t=step/30
-      // Shallow dips and pace changes settle into the filmed tangent.
-      x=entryX-entryDX*t-13*(1-Math.cos(4.4*t))+5*(1-Math.cos(7.1*t))
-      y=entryY-(entryDY-55)/3.1*Math.sin(3.1*t)-10*Math.sin(5.5*t)
-        -72*(1-Math.exp(-2*t))**2
-      u=(10-step%10)%10*tile
-    }else{
-      const p=Math.min(1,Math.max(0,time-27)),q=1-p
-      const left=400-400*innerWidth/picture.getBoundingClientRect().width
-      const d=Math.max(0,entryX-left+52)
-      x=entryX-d*q*q-Math.min(d,438)*p*q
-      y=entryY-194*p*q+45*Math.sin(2*Math.PI*q)*q
-      u=(Math.floor(p*30)%10)*tile
-    }
+    const step=Math.max(0,Math.ceil((28-time)*30-.0001))+leadSteps
+    drawEntry(-step,-step)
+    return
   }else if(chase&&frame<10){
-    const [cx,cy,z]=entering[frame]
-    x=cx*800/565;y=cy*1736/1226
-    w=h=z*800/360*1.11
-    tile=128;u=frame*128;v=dark?128:0;atlas=insect
+    let sample=frame
+    if(entryHold){
+      const bridge=entryHold
+      if(bridge.raf){
+        cancelAnimationFrame(bridge.raf)
+        bridge.raf=0
+        runner.style.removeProperty('display')
+        const sampleTime=bridge.motion?.currentTime
+        // currentTime already includes the refresh we are painting.
+        const last=sampleTime!=null?bridgeSample(Math.floor(sampleTime*.03+.0001)-leadSteps)-1:bridgeSample(bridge.step)
+        bridge.motion?.cancel()
+        bridge.motion=null
+        bridge.first=frame
+        bridge.offset=Math.max(-2,Math.min(3,last+1-frame))
+      }
+      // Converge onto the authored pose by step 8. The final two
+      // positions and their velocity into film frame 10 remain exact.
+      const t=Math.min(1,Math.max(0,(frame-bridge.first)/Math.max(1,8-bridge.first)))
+      if(frame<8)sample+=bridge.offset*(1-t*t*(3-2*t))
+    }
+    drawEntry(sample,frame)
+    return
   }else if(!chase&&grips[(dark?'night':'day')+tick]){
     // Follow the hands and forearms outside the original shot, including
     // the struggle. The 1.5x Cycles pass overlaps the shot on the left.
@@ -650,12 +742,13 @@ function releaseStorySurfaces(){
   },1200)
 }
 function trace(time) {
+  // Never expose the short, unextended movie under a buffered laser frame.
+  if(kind==='fly'&&buddy.readyState<2&&!buddy.seeking&&!switching&&state==='ready'&&
+     !beam.hidden&&stage.classList.contains('sweeping')&&stage.classList.contains('alive'))return
   roomFrame(time)
   trackSides(time)
-  // Match the mask clock above. A timestamp such as 10.833333 rounds
-  // just below frame 325. A one-third microsecond bias loses four of
-  // the 30 authored laser exposures in Chromium's media timestamps.
-  const index=Math.floor(time*30+.0001)-315
+  // Keep rounded media timestamps such as 10.833333 on exposure 325.
+  const exposure=Math.floor(time*30+.0001)
   if(kind==='rescue'&&buddy.readyState>=2&&maskRescue.naturalWidth&&state==='ready'&&!switching&&stage.classList.contains('alive')){
     const pose=Math.floor(time*24+.0001)
     if((pose>=282&&pose<=353)||(pose>=410&&pose<=431)){
@@ -676,34 +769,56 @@ function trace(time) {
       return
     }
   }
-  if(buddy.readyState<2||kind!=='fly'||!directions[index]||switching||state!=='ready'||!stage.classList.contains('alive')){
+  if(buddy.readyState<2||kind!=='fly'||exposure<313||exposure>346||switching||state!=='ready'||!stage.classList.contains('alive')){
     if(!beam.hidden)beam.hidden=true
     stage.classList.toggle('sweeping',false)
     return
+  }
+  // Take over from native presentation a few frames either side of
+  // firing. A video layer can reach the compositor a refresh ahead of JS.
+  // Sample the very same decoded frame for the film, matte and ray angle.
+  let capture=null, frame=exposure
+  if(typeof VideoFrame==='function'){
+    try{
+      capture=new VideoFrame(buddy)
+      const n=Math.round(capture.timestamp*30/1e6)
+      if(Math.abs(n-frame)<=4)frame=n
+    }catch{} // A file URL or a protected video surface can deny capture.
   }
   const rect=picture.getBoundingClientRect()
   const a=Math.max(1,(innerWidth-rect.left+12)/rect.width), b=Math.max(1,(innerHeight-rect.top+12)/rect.height)
   const px=Math.min(2400,Math.ceil(rect.width*Math.max(2,devicePixelRatio)),5120/a,4096/(b*2.17))
   const w=Math.ceil(px*a),h=Math.ceil(px*b*2.17)
-  if(!beam.hidden&&latest===index&&w===beam.width&&h===beam.height)return
+  if(!beam.hidden&&latest===frame&&w===beam.width&&h===beam.height){
+    capture?.close()
+    return
+  }
   if(beam.width!==w||beam.height!==h){beam.width=w;beam.height=h}
   brush.resetTransform()
   brush.clearRect(0,0,w,h)
   beam.style.width=a*100+'%';beam.style.height=b*100+'%'
   if(beam.hidden)beam.hidden=false
-  latest=index
-  const [eyes,dx,dy,power,weight]=directions[index]
+  latest=frame
   brush.setTransform(w/(565*a),0,0,h/(1226*b),0,0)
   // Composite the captured exposure and its overscan together. This prevents
   // Chromium presenting the next video frame before the extension.
   brush.save()
-  brush.drawImage(buddy,0,0,565,1226)
+  if(capture){
+    try{brush.drawImage(capture,0,0,565,1226)}
+    catch{
+      latest=frame=exposure
+      brush.drawImage(buddy,0,0,565,1226)
+    }finally{capture.close()}
+  }else brush.drawImage(buddy,0,0,565,1226)
   if(maskFly.naturalWidth){
-    const slot=Math.floor((index+315)/5)
+    const slot=Math.floor(frame/5)
     brush.globalCompositeOperation='destination-in'
     brush.drawImage(maskFly,slot%10*144,Math.floor(slot/10)*312,144,312,0,0,565,1226)
     stage.classList.toggle('sweeping',true)
   }
+  const aim=directions[frame-315]
+  if(!aim){brush.restore();return}
+  const [eyes,dx,dy,power,weight]=aim
   // The fly matte ends just inside the clay. Continue both eye rays behind
   // its cut edge, so the transparent floor never inherits the video's black.
   // Preserve the captured exposure everywhere the matte is opaque.
@@ -729,7 +844,7 @@ function trace(time) {
   brush.drawImage(sweepTail,x0,y0)
   brush.restore()
 }
-let approachRAF=false, idleExposure=-1
+let approachRAF=false, idleExposure=-1, preparedFlight=false
 function observeRay(t,info){
   request=0
   const tVideo=info?.mediaTime??buddy.currentTime
@@ -738,6 +853,25 @@ function observeRay(t,info){
   // Use display refreshes for the pose schedule, including the fly lead-in.
   const hd=kind==='idle'&&stage.classList.contains('detailed')
   const approach=kind==='idle'&&flyDue()&&tVideo>=approachStart-.6
+  if(approach&&!preparedFlight){
+    preparedFlight=true
+    // Exercise the GPU's video and matte upload while still offscreen.
+    // The warm-up canvas never supplies any pixels to the performance.
+    if(standby?.readyState>=2&&standby.videoWidth&&maskFly.naturalWidth&&
+       standby.getAttribute('src')===reels.fly[+dark]){
+      try{
+        const warm=document.createElement('canvas')
+        warm.width=warm.height=48
+        const gl=warm.getContext('2d')
+        gl.drawImage(standby,0,0,48,48)
+        gl.globalCompositeOperation='destination-in'
+        gl.drawImage(maskFly,0,0,144,312,0,0,48,48)
+      }catch{} // An evicted standby can still start through normal playback.
+    }
+    // The first mask exposes the desk. Decode while the fly is offstage.
+    for(const image of [maskFly,insect,dark?nightPlate:picture.querySelector('#plates .still')])
+      image?.decode().catch(()=>{})
+  }else if(!approach)preparedFlight=false
   const pose=hd&&!approach?Math.floor(tVideo*12+.0001):-1
   if(!switching&&(pose<0||pose!==idleExposure))trace(tVideo)
   idleExposure=pose
@@ -762,7 +896,6 @@ buddy.addEventListener('timeupdate',()=>{
 buddy.addEventListener('pause',resetRay)
 buddy.addEventListener('seeked',revealTake)
 window.addEventListener('resize',fitApproach)
-desktopFlight.addEventListener('change',fitApproach)
 new ResizeObserver(fitApproach).observe(picture)
 
   function soundOn(enable){
@@ -1194,10 +1327,10 @@ new ResizeObserver(fitApproach).observe(picture)
           terminal.hidden=exposure<.14||exposure>3.1
           if(!terminal.hidden)monitor(exposure)
         }
-        // Push in on the terminal, then pull back for the lamp flicker.
-        // Keep pose zero pixel-aligned, then prime the first millisecond
-        // of the original zoom before starting the audio and pose clock.
-        const lens=setup<2?0:Math.max(t,.001)
+        // Some devices repeat the first sound sample for several refreshes.
+        // Give the push-in its own continuous display clock. The original
+        // audio cues still drive every pose, the light pulses and pullback.
+        const lens=setup<2?0:start?Math.max(.001,(now-start)/1000):.001
         const scale=1+1.16*ease(lens/.53)*ease((2.12-t)/.56)
         if(!zoom&&scale!==zoomFactor){
           zoomFactor=scale
