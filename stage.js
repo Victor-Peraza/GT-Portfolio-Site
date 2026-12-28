@@ -821,6 +821,20 @@ new ResizeObserver(fitApproach).observe(picture)
           roomFrame(0,true)
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
           if(turn!==generation||switching||document.hidden||detail.open||!active)return
+          // A direct night URL paints the room and dark plate together.
+          // Give the GPU time to finish that first reveal before audio
+          // advances the first desk changes. Normal entries are unaffected.
+          if(dark&&stage.dataset.end==='signs'){
+            let paint=performance.now(),stable=0
+            const until=paint+475
+            for(let i=0;i<26&&paint<until&&stable<5;i++){
+              await new Promise(resolve=>requestAnimationFrame(resolve))
+              if(turn!==generation||switching||document.hidden||detail.open||!active)return
+              const now=performance.now()
+              stable=now-paint<27?stable+1:0
+              paint=now
+            }
+          }
         }
       }
     }
