@@ -65,14 +65,28 @@
   })
   const softStart = motion.matches || navigator.connection?.saveData
   let audible = stage.dataset.audible!=='false', active = !softStart, generation = 0
-  // Browser denial is temporary. Only the visitor can choose to stay muted.
-  let wantsSound=audible, tapSound=false, primedPlayer=null
+  // A playback policy can delay the start, but only a visitor can mute the set.
+  const startSound=el('soundStart')
+  let pendingSound=null, primedPlayer=null
+  function askForPlayback(media){
+    pendingSound=media
+    if(media===film){
+      clearTimeout(timeout)
+      cancelAnimationFrame(handle)
+      el('preparing').hidden=true
+    }
+    startSound.querySelector('span').textContent=media===film&&!hasPlayed?'Start with sound':'Resume with sound'
+    startSound.hidden=false
+  }
+  function clearPlaybackRequest(){
+    pendingSound=null
+    startSound.hidden=true
+  }
   function updateButtons(){
-    const listening=audible||tapSound
+    const listening=audible
     speaker.title=listening?'Mute sounds':'Turn on sounds'
     speaker.setAttribute('aria-label',speaker.title)
     speaker.querySelector('span').textContent=speaker.title
-    stage.toggleAttribute('data-sound-pending',wantsSound&&!listening)
     speaker.setAttribute('aria-pressed',String(listening))
     activity.hidden=!sceneReady||state!=='ready'
     activity.title=active?'Pause animation':'Resume animation'
@@ -99,7 +113,7 @@
     loadNight()
     stageArt.load('desk-night-0.webp',rank).then(sheet=>{if(sheet&&!switching)hdDesk.prepare(true)})
     stageArt.load('nap-switch-0.webp',rank)
-    if(wantsSound)warmKeys()
+    if(audible)warmKeys()
     if(dark){
       stageArt.load('nap-switch-1.webp',rank)
       stageArt.load(stageArt.row('desk',0),rank).then(sheet=>{if(sheet&&!switching)hdDesk.prepare(false)})
@@ -1434,6 +1448,7 @@ new ResizeObserver(fitApproach).observe(picture)
     updateButtons()
   }
   function stopDesk(){
+    if(pendingSound===buddy)clearPlaybackRequest()
     generation++
     pauseCountdown()
     cat.hidden=true
@@ -1502,16 +1517,16 @@ new ResizeObserver(fitApproach).observe(picture)
       await leadFlight(turn)
       if(turn!==generation||switching||document.hidden||detail.open||!active)return
     }
+    startTake(turn)
+  }
+  async function startTake(turn){
     try{await buddy.play()}
     catch(e){
       if(turn!==generation||document.hidden||e.name==='AbortError')return
-      if(buddy.error){if(restoreIdle())return;active=false;updateButtons();return}
-      soundOn(false)
-      try{await buddy.play()}catch{
-        if(turn!==generation)return
-        active=false
-        updateButtons()
-      }
+      if(audible&&e.name==='NotAllowedError'){askForPlayback(buddy);return}
+      if(buddy.error&&restoreIdle())return
+      active=false
+      updateButtons()
     }
   }
   onBuddy('playing',revealTake)
@@ -1522,45 +1537,39 @@ new ResizeObserver(fitApproach).observe(picture)
 
     if(state==='ready'&&active){stopDesk();active=false;updateButtons()}
   })
-  // Keep the current playhead on unlock. A tap on the robot or cat
-  // must enable audio before its own click handler starts its effect.
-  function unlockPlayback(){
-    if(!wantsSound||document.hidden)return
-    const resume=!audible
-    if(resume)soundOn(true)
-    if(state==='playing'){
-      // WebKit grants may be per element. Prepare the existing idle
-      // player within this gesture without playing it over the intro.
-      if(primedPlayer!==buddy&&active&&!softStart){
-        primedPlayer=buddy
-        if(!buddy.hasAttribute('src'))source()
-        buddy.muted=false
-        buddy.play().catch(()=>{})
-        buddy.pause()
-      }
-      if(resume&&introReady)playIntro()
-    }else if(resume&&!switching&&!detail.open&&active&&sceneReady&&
-             !phoneLead&&buddy.getAttribute('src')){
-      const current=buddy
-      current.play().catch(error=>{
-        if(current!==buddy||error.name!=='NotAllowedError'||!wantsSound||switching||detail.open||!active)return
-        soundOn(false)
-        if(current.paused)current.play().catch(()=>{})
-      })
+  function continuePlayback(){
+    if(!pendingSound||document.hidden)return
+    const player=pendingSound
+    clearPlaybackRequest()
+    if(player===film&&state==='playing'&&introReady){
+      track()
+      watchdog()
+      playIntro()
+    }else if(player===buddy&&state==='ready'&&active&&!switching&&!detail.open){
+      startTake(generation)
     }
   }
   function gesture(event){
-    if(!event.isTrusted||speaker.contains(event.target)||event.metaKey||event.ctrlKey||event.altKey)return
+    if(!event.isTrusted||document.hidden||speaker.contains(event.target)||event.metaKey||event.ctrlKey||event.altKey)return
     if(event.type==='keydown'&&(event.repeat||!['Enter',' '].includes(event.key)))return
-    unlockPlayback()
+    // Use the trusted event directly, before any asynchronous loading. WebKit
+    // can grant playback to individual players, so prepare the follow-up too.
+    if(audible&&state==='playing'&&primedPlayer!==buddy&&active&&!softStart){
+      primedPlayer=buddy
+      if(!buddy.hasAttribute('src'))source()
+      buddy.muted=false
+      buddy.play().catch(()=>{})
+      buddy.pause()
+    }
+    if(!el('options').contains(event.target))continuePlayback()
   }
   document.addEventListener('click',gesture,true)
   document.addEventListener('keydown',gesture,true)
   speaker.addEventListener('click',()=>{
-    wantsSound=!(audible||tapSound)
-    tapSound=false
-    if(wantsSound)unlockPlayback()
-    else soundOn(false)
+    soundOn(!audible)
+    continuePlayback()
+    if(audible&&state==='playing'&&introReady&&film.paused)playIntro()
+    else if(audible&&state==='ready'&&sceneReady&&active&&!switching&&!detail.open&&!phoneLead&&buddy.paused&&buddy.hasAttribute('src'))startTake(generation)
   })
   activity.addEventListener('click',()=>{
     if(switching)endSwitch(true)
@@ -1616,7 +1625,7 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!clickTrack||clickContext?.state!=='running')return false
     try{
       takeGain=clickContext.createGain()
-      takeGain.gain.value=audible||tapSound?1:0
+      takeGain.gain.value=audible?1:0
       takeGain.connect(clickContext.destination)
       takeSource=clickContext.createBufferSource()
       takeSource.buffer=clickTrack
@@ -1633,7 +1642,6 @@ new ResizeObserver(fitApproach).observe(picture)
     }
     takeGain?.disconnect()
     takeGain=null
-    if(tapSound){tapSound=false;updateButtons()}
   }
   let dark=false, switching=false, switchFrame=0, relayToken=0, switchWatch=0
   let reducedPreload=false, lightingReady=false
@@ -1880,9 +1888,8 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!quick||pausedIdle)assets.push(resumeLayers(queuedTime||buddy.currentTime))
     const posesReady=Promise.all(assets).then(images=>images.every(Boolean))
     if(!quick){
-      tapSound=wantsSound&&!audible
       updateButtons()
-      if(audible||tapSound)primeKeys()
+      if(audible)primeKeys()
     }
     const failed=()=>{
       if(token!==relayToken)return
@@ -1951,9 +1958,9 @@ new ResizeObserver(fitApproach).observe(picture)
             }
             sampled=playKeys()
             if(sampled)audioStart=clickContext.currentTime
-            else if(!audible&&!tapSound)fallback=true
+            else if(!audible)fallback=true
             else{
-              relay.muted=!(audible||tapSound)
+              relay.muted=!(audible)
               relay.play().catch(()=>{progress=performance.now();fallback=true})
             }
           }
@@ -2080,6 +2087,7 @@ new ResizeObserver(fitApproach).observe(picture)
   }
   function finish(reason){
     if(state==='ready')return
+    clearPlaybackRequest()
     if(sceneReady||!plateTask)el('preparing').hidden=true
     else el('preparing').textContent='Loading the studio…'
     el('retry').hidden=!['assets','media error','stalled','blocked'].includes(reason)
@@ -2093,7 +2101,6 @@ new ResizeObserver(fitApproach).observe(picture)
     openingRequest=null
     request?.abort()
     if(stream)detachStream()
-    film.muted=true
     wings?.clear()
     resetExposure()
     stage.classList.remove('playing')
@@ -2139,7 +2146,7 @@ new ResizeObserver(fitApproach).observe(picture)
   }
   function watchdog(){
     clearTimeout(timeout)
-    if(!document.hidden && state==='playing')timeout=setTimeout(()=>{
+    if(!document.hidden && state==='playing'&&pendingSound!==film)timeout=setTimeout(()=>{
       if(state==='playing')finish('stalled')
     },hasPlayed?20000:90000)
   }
@@ -2183,14 +2190,14 @@ new ResizeObserver(fitApproach).observe(picture)
     else fitDayPlate()
   })
   async function playIntro(){
-    if(!introReady||state!=='playing'||document.hidden)return
+    if(!introReady||state!=='playing'||document.hidden||pendingSound===film)return
     const token=version, id=++playAttempt
     const valid=()=>token===version&&id===playAttempt&&!document.hidden
     try{await film.play()}catch(error){
       if(!valid()||error.name==='AbortError')return
-      if(audible){
-        soundOn(false)
-        try{await film.play();return}catch{}
+      if(audible&&error.name==='NotAllowedError'){
+        askForPlayback(film)
+        return
       }
       if(valid())finish('blocked')
     }
@@ -2445,7 +2452,6 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!wings&&typeof stageWings==='function')wings=stageWings(film,picture,stage,wingCues)
     if(!wings){finish('assets');return}
     el('hotspots').inert=true
-    if(wantsSound&&!audible)soundOn(true)
     film.muted=!audible
     const filmReady=loadOpening(token)
     // Count completed decodes. Slow downloads are progress, not playback stalls.

@@ -314,3 +314,12 @@ noscript p{padding:10px}noscript a{color:inherit}
 #controls svg{width:18px;height:18px;flex:none}
 #controls :is(#activity,#closer)::after{content:attr(aria-label)}
 #controls #list::after{content:'Portfolio'}
+
+#soundStart{
+  position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+  padding:13px 22px;gap:11px;border:1px solid #ffdc8d;border-radius:28px;
+  background:#ffcc70;color:#142443;box-shadow:0 4px 0 #b76c30,0 9px 24px #03163466;
+  font-size:16px;font-weight:700;white-space:nowrap
+}
+#soundStart:active{transform:translate(-50%,calc(-50% + 2px));box-shadow:0 2px 0 #b76c30}
+#soundStart:focus-visible{outline-color:white;outline-offset:6px}
