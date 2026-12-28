@@ -210,6 +210,7 @@ noscript p{padding:10px}noscript a{color:inherit}
   inset:auto;left:21.875%;top:29.032258064516128%;width:50%;height:22.580645161290324%;
   mask-image:linear-gradient(to right,transparent,black 4% 96%,transparent),linear-gradient(to bottom,transparent,black 5% 95%,transparent);
 }
+#theatre[data-scene="idle"] #buddy[src="04-Idle-Clock.mp4"],
 #theatre.detailed.alive[data-scene="idle"] #buddy{opacity:0}
 
 /* Finish the last held pose on the same surfaces used by the live room. */
@@ -246,16 +247,32 @@ noscript p{padding:10px}noscript a{color:inherit}
 /* Fade in the final still only over the settled street, above the opening
    canvas. Leave the studio, sign posts, and train with the original take. */
 @supports (mask-image:linear-gradient(transparent,black)){
-  #theatre.playing.seat-ready:not(.set-ready) #plates{
-    visibility:visible;z-index:1;
+  #theatre.playing.seat-ready:not(.set-ready) :is(#plates,#plates .still){visibility:visible}
+  /* Prepaint the existing street under its fully transparent mask. Keep
+     the image on its native grid on fractionally scaled screens. */
+  @supports (mask-image:linear-gradient(to bottom,transparent 49%,rgb(0 0 0 / 0) 51% 75%,transparent 88%)){
+    #theatre.playing:not(.set-ready) :is(#plates,#plates .still){visibility:visible}
+  }
+  #theatre.playing:not(.set-ready) #plates{
+    z-index:1;
     mask-image:linear-gradient(to bottom,
       transparent 49%,rgb(0 0 0 / var(--shop-reveal,0)) 51% 75%,
       rgb(0 0 0 / var(--road-reveal,0)) 78% 82%,
       rgb(0 0 0 / var(--bench-reveal,0)) 83% 87%,transparent 88%);
   }
-  #theatre.playing.seat-ready:not(.set-ready) #plates .still{
-    visibility:visible;
+  #theatre.playing:not(.set-ready) #plates .still{
     pointer-events:none;
+  }
+  /* Fractional displays round isolated layers differently. Keep the native
+     compositor path there. On integer scales retain the undistorted still
+     while only its gradient changes, keeping the normal image filtering. */
+  @media (resolution:1dppx),(resolution:2dppx),(resolution:3dppx),(resolution:4dppx){
+    #theatre.playing:not(.set-ready) #stage #plates .still{
+      will-change:opacity;
+      background-image:linear-gradient(transparent,transparent);
+      left:var(--plate-x,-3.525264394829612%);top:var(--plate-y,-1.6242555495397943%);
+      width:var(--plate-w,107.05052878965923%);height:var(--plate-h,103.2485110990796%);
+    }
   }
 }
 
@@ -302,4 +319,26 @@ noscript p{padding:10px}noscript a{color:inherit}
 }
 @media (orientation:landscape) and (max-height:219px){
   #theatre.zoomed{--dock:96px}
+}
+
+#theatre.playing #stage #plates img.still:not([hidden]){pointer-events:none;-webkit-user-drag:none}
+
+/* Warm the empty monitor matte during the initial load. */
+.pending-set #theatre:not(.cutaway) #performance:has(#terminal[hidden]){
+ visibility:visible;opacity:1;transform:scale(1.158);
+ mask-image:linear-gradient(to right,transparent,black 8% 90%,transparent),linear-gradient(to bottom,transparent,black 12% 81%,transparent 88%)
+}
+.pending-set #theatre:not(.cutaway) #performance:has(#terminal[hidden])::after{
+ content:"";position:absolute;display:block;inset:0;transform:scale(.863557858);
+ mask-image:linear-gradient(to right,transparent,black 8% 90%,transparent),linear-gradient(to bottom,transparent,black 12% 81%,transparent 88%);mask-composite:intersect
+}
+
+/* On 2x touch screens the hidden plate can be decoded again at
+   each lamp pulse. Keep both image layers through the stationary
+   crossfade only, after the camera returns to its original scale. */
+@media (pointer:coarse) and (resolution:2dppx){
+  #theatre.cutaway:not(.zoomed) #stage[style*="scale(1)"] #plates img{
+    will-change:opacity;
+    background-image:linear-gradient(transparent,transparent)
+  }
 }

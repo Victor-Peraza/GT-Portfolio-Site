@@ -37,7 +37,15 @@ function setupChannel(canAnimate){
     },8000)
   }
   let requested=false,blocked=false,skip=false,errors=0,timeout,skipTimer,serial=0
-  setInterval(()=>{if(canAnimate()&&dock.hidden)code(++frame)},100)
+  // Keep the original ten drawings per second only while the screen
+  // is showing the code. Stop the clock behind a reel or a playing stream.
+  let codeTimer=0
+  function updateCode(){
+    const running=desired()&&dock.hidden
+    if(running&&!codeTimer)codeTimer=setInterval(()=>code(++frame),100)
+    if(!running&&codeTimer){clearInterval(codeTimer);codeTimer=0}
+  }
+  new MutationObserver(updateCode).observe(dock,{attributes:true,attributeFilter:['hidden']})
 
   function fit(){
     const size=stage.getBoundingClientRect()
@@ -70,10 +78,11 @@ function setupChannel(canAnimate){
   }
   function mute(p){p.mute();p.setVolume(0)}
   function desired(){
-    return visible&&canAnimate()&&!theatre.classList.contains('playing')&&
+    return visible&&canAnimate()&&theatre.classList.contains('alive')&&!theatre.classList.contains('playing')&&
       !theatre.classList.contains('cutaway')&&el('terminal').hidden
   }
   function sync(){
+    updateCode()
     if(!desired()||blocked){
       clearBuffer()
       if(cued)clearTimeout(timeout)
@@ -129,7 +138,11 @@ function setupChannel(canAnimate){
               clearTimeout(timeout)
               sync()
             }
-            if(data===3){waitForStream(ticket);return}
+            if(data===3||data===0){
+              dock.hidden=true
+              waitForStream(ticket)
+              return
+            }
             if(data===1){
               clearBuffer()
               stalled=0
@@ -176,6 +189,7 @@ function setupChannel(canAnimate){
   for(const node of [theatre,el('activity'),el('card'),el('terminal')]){
     watch.observe(node,{attributes:true,attributeFilter:['class','open','hidden']})
   }
+  watch.observe(el('power'),{attributes:true,attributeFilter:['aria-busy']})
   new ResizeObserver(fit).observe(stage)
   new IntersectionObserver(([entry])=>{
     visible=entry.intersectionRatio>.5
