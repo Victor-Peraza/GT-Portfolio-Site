@@ -1053,13 +1053,19 @@ new ResizeObserver(fitApproach).observe(picture)
   }
   async function loadOpening(token){
     if(film.getAttribute('src')&&!film.error){film.currentTime=0;return}
-    if(location.protocol==='file:'||film.error||!window.MediaSource||
-       !MediaSource.isTypeSupported?.(format)||!window.ReadableStream||!window.AbortController)
-      return bufferMaster()
+    if(location.protocol==='file:'||film.error)return bufferMaster()
     await Promise.all([plateTask,stageArt.load('wings.webp',0),stageArt.load('entrances.webp',0),prepareRoom(false)])
     if(version!==token)return
     const rate=stageArt.rate()
-    if(rate<1050||navigator.connection?.saveData)return bufferMaster()
+    if(rate<1050||navigator.connection?.saveData){
+      // Finish the conservative prebuffer before attaching the video. A
+      // paused, hidden decoder can otherwise miss the first moving poses.
+      await stageArt.pair(1,0)
+      if(version!==token)return
+      return bufferMaster()
+    }
+    if(!window.MediaSource||!MediaSource.isTypeSupported?.(format)||
+       !window.ReadableStream||!window.AbortController)return bufferMaster()
     const control=stream=new AbortController()
     return new Promise(resolve=>{
       deliver(control,rate,resolve).catch(async()=>{
