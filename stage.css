@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--ink:#0b1c3a;--paper:#fff0d4;--gold:#ffbf55;--h:100vh;--bar:54px;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--ink:#0b1c3a;--paper:#fff0d4;--gold:#ffbf55;--h:100vh;--bar:0px;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
 @supports(height:100dvh){:root{--h:100dvh}}
 body{margin:0;background:#061327;color:var(--paper);font-family:"Avenir Next","Segoe UI",sans-serif}
 button,a{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -12,7 +12,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 
 .screen{max-width:100%;width:max-content;flex:0 1 auto;min-height:0;overflow:visible;scrollbar-width:none;overscroll-behavior:contain;box-shadow:none}
 .screen::-webkit-scrollbar{display:none}
-.stage{position:relative;isolation:isolate;--width:min(85.5vw,calc((var(--h) - var(--bar) - var(--top) - var(--bottom)) * .442));width:var(--width);aspect-ratio:100/217;overflow:visible}
+.stage{position:relative;isolation:isolate;--width:min(92vw,calc((var(--h) - var(--bar) - var(--top) - var(--bottom)) * .442));width:var(--width);aspect-ratio:100/217;overflow:visible}
 .stage img,#intro,#hotspots{position:absolute;inset:0;width:100%;height:100%;display:block}
 .still,#intro{object-fit:fill;pointer-events:none;user-select:none}
 #performance{
@@ -43,14 +43,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #hotspots button{position:absolute;min-height:0;border-radius:16px;transition:box-shadow .16s}
 #hotspots button:focus-visible{box-shadow:inset 0 0 0 2px #ffe495,0 0 12px #ffa846a8;background:#fff2a90d}
 @media(hover:hover){#hotspots button:hover{box-shadow:inset 0 0 0 2px #ffe495,0 0 12px #ffa846a8;background:#fff2a90d}}
-#controls{position:relative;z-index:3;display:flex;align-items:center;flex-shrink:0;height:var(--bar);width:clamp(290px,43vh,480px);max-width:100%;gap:6px;padding:0 6px}
-#controls button{border-radius:13px;padding:0 8px;min-width:44px}
-@media(hover:hover){#controls button:hover{color:var(--gold);background:#fee8be12}}
-#transport svg{color:var(--gold);width:18px}
-#controls .timeline{flex:1;min-width:10px;height:3px;background:#f4f0e052;overflow:hidden;border-radius:4px;margin:0 8px 0 5px}
-.timeline i{background:var(--gold);display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0)}
-#theatre:not(.playing) .timeline{background:#ffffff24;height:1px}
-#theatre:not(.playing) .timeline i,.playing .again,#theatre:not(.playing) .skip,.zoomed .plus{display:none}
+.playing .again,#theatre:not(.playing) .skip,.zoomed .plus{display:none}
 dialog{color:#261c24;background:linear-gradient(154deg,#fff5df,#f4d4a5);width:min(420px,calc(100vw - 32px));max-height:calc(100% - 40px);padding:18px 25px 25px;border:2px solid #ffedc9;box-shadow:inset 0 -5px #d9a66988,0 7px 0 #935832,0 15px 50px #02061766;border-radius:24px 25px 22px 26px}
 dialog::backdrop{background:#020a23af}
 dialog .top{display:flex;align-items:center;justify-content:space-between}
@@ -63,28 +56,12 @@ dialog nav button{color:#223662;min-height:42px}
 @media(hover:hover){dialog nav button:hover{color:#934415}}
 dialog :is(button,a):focus-visible{outline-color:#1a4374}
 #close{width:44px;background:#e7ba84;border-radius:50%;box-shadow:0 2px 0 #945838}
-#controls{width:clamp(340px,48vh,510px);gap:2px}
-#controls #transport{white-space:nowrap;padding:0 4px}
 #sound[aria-pressed="true"]{color:var(--gold)}
 #sound[aria-pressed="true"] .silent,#sound[aria-pressed="false"] .audible,#activity.rest .pause,#activity:not(.rest) .resume{display:none}
-@media(max-width:350px){#controls .timeline{display:none}#controls{justify-content:space-between;gap:0}#controls #transport{font-size:12px;gap:3px}}
 noscript p{padding:10px}noscript a{color:inherit}
-@media(max-width:520px){#controls{width:100%;padding:0 6px}dialog{padding:14px 21px 18px}}
-@media(max-height:530px) and (orientation:landscape){:root{--bar:0px}#controls{position:absolute;bottom:12px;right:12px;height:auto;flex-direction:column;width:auto}#controls .timeline{display:none}#controls button{background:#061327aa}}
+@media(max-width:520px){dialog{padding:14px 21px 18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-.sound-label{display:none}
-#sound.offer{background:#ffe7b9;color:#392321;box-shadow:0 3px 0 #bd7842;min-height:36px}
-#sound.offer .sound-label{display:block;font-size:12px;white-space:nowrap}
-#sound.offer svg .silent{display:none}
-#sound.offer svg .audible{display:block}
-#sound.offer svg{order:-1;width:16px}
-@media(max-width:394px){
-  .playing #controls:has(.offer) .timeline{display:none}
-  .playing #controls:has(.offer){justify-content:space-between}
-  .playing #controls:has(.offer) #transport{font-size:12px;gap:3px}
-}
-@media(max-width:335px){#sound.offer .sound-label{font-size:11px}#controls #sound.offer{padding:0 5px;gap:3px}}
 
 
 /* Match the portrait gate. The roll travels with the camera. */
@@ -110,8 +87,6 @@ noscript p{padding:10px}noscript a{color:inherit}
   mix-blend-mode:soft-light;opacity:.215;
 
 }
-#controls{text-shadow:0 1px 3px #021633}
-#controls svg{filter:drop-shadow(0 1px 2px #00163688)}
 
 
 #theatre:not(.alive) #buddy{visibility:hidden}
@@ -120,16 +95,6 @@ noscript p{padding:10px}noscript a{color:inherit}
 .starting #performance{visibility:hidden}
 .pending-set #theatre:not(.playing) #surround .unpacked{opacity:1}
 #theatre.unavailable #notice{position:absolute;clip-path:none;width:auto;height:auto;max-width:90%;white-space:normal;text-align:center}
-@media (orientation:landscape) and (max-height:530px) {
-  #controls{right:max(8px,env(safe-area-inset-right));bottom:calc(8px + var(--bottom))}
-}
-@media (orientation:landscape) and (max-height:530px) and (max-aspect-ratio: 3/2),
-       (orientation:landscape) and (max-height:258px) {
-  #controls{bottom:var(--bottom);right:env(safe-area-inset-right,0px);height:calc(var(--h) - var(--top) - var(--bottom));flex-flow:column wrap-reverse;align-content:flex-start;justify-content:center;gap:0;width:auto;padding:0}
-  #controls #transport span,#controls #sound .sound-label{display:none}
-  #controls #transport,#controls #sound{padding:0;min-height:44px}
-  #controls .timeline{display:none}
-}
 
 /* Keep the high-resolution set around the active shot. */
 #theatre:not(.cutaway) #performance{visibility:hidden}
@@ -190,10 +155,8 @@ noscript p{padding:10px}noscript a{color:inherit}
 #surround .blue-roll{background-image:url('sweep.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#09183a 50%)}
 #surround .unpacked{background-image:url('opening.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#09183a 50%)}
 #surround .after-dark{background-image:url('midnight.webp'),url('midnight-edge.png'),linear-gradient(#020210 50%,#000413 50%)}
-#theatre.cutaway:not(.zoomed) #controls{background:none}
 
 .zoomed #hotspots button{scroll-margin:6px}
-@media(max-width:285px){#controls #transport span,#controls #sound .sound-label{display:none}}
 
 #hotspots #biscuit{left:51.1%;top:42.25%;width:15.3%;height:6.15%;border-radius:50%}
 #hotspots #biscuit:hover:not(:focus-visible){box-shadow:none;background:none}
@@ -229,7 +192,6 @@ noscript p{padding:10px}noscript a{color:inherit}
 #retry{pointer-events:auto;min-height:44px;cursor:pointer}
 #night:not([src]),#preparing[hidden],#retry[hidden],
 .static-set :is(#controls>:not(#list),#biscuit,#power,#intro,#wings,#plinth){display:none}
-.static-set #controls{justify-content:center}
 
 @media(max-height:360px){
   #card[open]{max-height:calc(100% - 18px);padding:6px 16px 9px}
@@ -280,14 +242,6 @@ noscript p{padding:10px}noscript a{color:inherit}
    closer than a finger width. Keep the original hit areas on the artwork. */
 #card nav button{min-width:52px;min-height:44px;padding:0 6px}
 #card nav{column-gap:8px}
-@media (max-height:790px), (max-width:370px), (pointer:coarse){
-  #controls #list svg{display:none}
-  #controls #list::after{content:'Menu';font-size:13px}
-  #controls #list{min-width:46px;padding:0 4px}
-}
-@media (max-width:350px){
-  #controls #transport span{display:none}
-}
 @media (max-height:530px), (max-width:370px){
   #card[open]{display:flex;flex-direction:column}
   #card[open]>*{flex:none}
@@ -296,29 +250,20 @@ noscript p{padding:10px}noscript a{color:inherit}
 }
 
 /* Keep the close-up pannable, with the first view spanning at least
-   the left signs through the chair. Reserve a separate landscape rail. */
+   the left signs through the chair. Respect the landscape safe area. */
 #theatre.zoomed{--detail-width:min(1600px,max(100vw,min(134vw,calc(var(--h)*.855))))}
 #theatre.zoomed .screen{--inspection:var(--detail-width)}
 #theatre.zoomed .stage{--width:var(--detail-width)}
 @media (orientation:landscape) and (max-height:530px){
   #theatre.zoomed{
-    --dock:54px;
+    --dock:0px;
     --view-width:calc(100vw - var(--dock) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
     --detail-width:min(calc(var(--view-width) - 14px),calc((var(--h) - var(--top) - var(--bottom)) * 1.6));
     flex-direction:row;padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
   }
   #theatre.zoomed .screen{width:auto;height:100%;flex:1 1 0;min-width:0}
-  #theatre.zoomed #controls{
-    position:static;width:var(--dock);height:100%;margin:0;padding:0;gap:0;
-    flex-flow:column wrap;justify-content:center;align-content:center;
-  }
-  #theatre.zoomed #controls #transport span{display:none}
-  #theatre.zoomed #controls #transport{padding:0}
   #theatre.zoomed #surround{width:max(118%,var(--view-width))}
   #theatre.zoomed #runway{inset-inline:min(-9%,calc(50% - var(--view-width) / 2))}
-}
-@media (orientation:landscape) and (max-height:219px){
-  #theatre.zoomed{--dock:96px}
 }
 
 #theatre.playing #stage #plates img.still:not([hidden]){pointer-events:none;-webkit-user-drag:none}
@@ -342,3 +287,30 @@ noscript p{padding:10px}noscript a{color:inherit}
     background-image:linear-gradient(transparent,transparent)
   }
 }
+
+/* Playback tools float above the scene without reserving stage height. */
+#options{
+  position:absolute;z-index:5;top:calc(var(--top) + 5px);
+  right:calc(env(safe-area-inset-right,0px) + 6px);color:#ffedcf
+}
+#options summary{
+  display:grid;place-items:center;width:44px;height:44px;margin-left:auto;
+  list-style:none;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;border-radius:50%
+}
+#options summary::-webkit-details-marker{display:none}
+#options summary svg{width:30px;height:30px;padding:5px;background:#03173289;border-radius:50%}
+#options summary:is(:hover,:focus-visible) svg,#options[open] summary svg{background:#081d3c}
+#options summary:focus-visible{outline:2px solid #ffcf70}
+#controls{
+  position:absolute;right:4px;top:100%;padding:5px;
+  background:#071b36f5;border:1px solid #ffedcf38;box-shadow:0 4px 16px #01091852;
+  border-radius:15px;max-height:calc(var(--h) - 60px - var(--top) - var(--bottom));
+  overflow-y:auto;width:min(192px,85vw)
+}
+#controls button{width:100%;justify-content:flex-start;text-align:left;border-radius:10px;padding:0 12px;gap:10px;min-height:44px}
+#controls button:is(:focus-visible,:hover){background:#ffffff15;color:var(--gold)}
+#controls #sound svg{order:-1}
+#controls svg{width:18px;height:18px;flex:none}
+#controls :is(#activity,#closer)::after{content:attr(aria-label)}
+#controls #list::after{content:'Portfolio'}

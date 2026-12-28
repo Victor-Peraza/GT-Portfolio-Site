@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#071633">
   <meta name="description" content="Explore Victor Peraza’s Georgia Tech studio in stop-motion clay.">
   <title>Tech Square · Victor Peraza</title>
-  <link rel="stylesheet" href="stage.css?v=f40d35e24c18">
+  <link rel="stylesheet" href="stage.css?v=43631989ac27">
   <link rel="stylesheet" href="silhouette.css">
   <script>document.documentElement.classList.add("pending-set");if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('starting')</script>
 
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="channel.css">
   <script src="channel.js?v=6202869216d1" defer></script>
   <script src="desk-hd.js?v=3d55d38dc649" defer></script>
-  <script src="stage.js?v=a62f2396c847" defer></script>
+  <script src="stage.js?v=f7943f525229" defer></script>
 </head>
 <body>
   <main aria-label="Victor Peraza’s Tech Square portfolio" id="theatre">
@@ -28,8 +28,8 @@
         </div>
         <div id="plinth" aria-hidden="true"></div>
         <div id="plates"><img class="still" decoding="async" src="square.webp" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" data-src="night.webp" alt="" fetchpriority="low"></div>
-        <video id="intro" playsinline muted preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
-        <video id="buddy" playsinline muted preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+        <video id="intro" playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+        <video id="buddy" playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
         <div id="runway" aria-hidden="true"><div id="rail"><canvas id="rays" aria-hidden="true" hidden></canvas><canvas id="outrider" aria-hidden="true" hidden></canvas></div></div>
         <div id="remains" aria-hidden="true"></div>
         <div id="performance">
@@ -55,15 +55,20 @@
     </div>
     <div id="preparing" role="status" hidden>Setting the stage…</div>
     <button id="retry" type="button" hidden>Retry animation</button>
+    <details id="options">
+      <summary aria-label="Playback and portfolio controls" title="Playback and portfolio controls">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">
+          <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+        </svg>
+      </summary>
     <div id="controls">
       <button type="button" id="transport" aria-controls="intro">
         <svg class="again" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.2 11a8 8 0 1 1 1.9 6"/></svg>
         <span>Replay intro</span>
         <svg class="skip" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg>
       </button>
-      <div class="timeline" aria-hidden="true"><i></i></div>
-      <button type="button" id="sound" aria-pressed="false" aria-label="Turn on sounds" title="Turn on sounds">
-        <span class="sound-label">Play with sound</span>
+      <button type="button" id="sound" aria-pressed="true" aria-label="Mute sounds" title="Mute sounds">
+        <span class="sound-label">Mute sounds</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="silent" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 9q3 3 0 6M19 5q7 7 0 14"/></svg>
       </button>
       <button type="button" id="activity" aria-label="Pause animation" title="Pause animation" hidden>
@@ -76,6 +81,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
     </div>
+    </details>
     <p id="notice" class="sr" role="status"></p>
   </main>
   <dialog id="card" aria-labelledby="heading">
@@ -104,17 +110,35 @@
       const retry=document.getElementById('retry')
       const loading=document.getElementById('preparing')
       const transport=document.getElementById('transport')
+      const options=document.getElementById('options')
+      document.addEventListener('pointerdown',event=>{
+        if(options.open&&!options.contains(event.target))options.open=false
+      })
+      options.addEventListener('click',event=>{
+        const action=event.target.closest('button')
+        if(!action)return
+        options.open=false
+        if(!card.open)options.querySelector('summary').focus({preventScroll:true})
+      })
+      document.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&options.open){
+          options.open=false
+          options.querySelector('summary').focus({preventScroll:true})
+          event.stopImmediatePropagation()
+        }
+      })
       retry.addEventListener('click',()=>location.reload())
       // Accept input while the deferred movie scripts are still in transit.
       // The player adopts these choices once and then handles its own clicks.
       const sound=document.getElementById('sound'), closer=document.getElementById('closer')
       sound.addEventListener('click',()=>{
         if(main.dataset.player)return
-        const on=main.dataset.audible!=='true'
+        const on=main.dataset.audible==='false'
         main.dataset.audible=String(on)
         sound.setAttribute('aria-pressed',String(on))
         sound.title=on?'Mute sounds':'Turn on sounds'
         sound.setAttribute('aria-label',sound.title)
+        sound.querySelector('span').textContent=sound.title
       })
       closer.addEventListener('click',()=>{
         if(main.dataset.player)return
@@ -173,6 +197,6 @@
       })
     })()
   </script>
-  <noscript><style>#controls,#hotspots{display:none}</style><p>Victor Peraza · <a href="mailto:victorperaza918@gmail.com">Email</a> · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
+  <noscript><style>#options,#hotspots{display:none}</style><p>Victor Peraza · <a href="mailto:victorperaza918@gmail.com">Email</a> · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
 </body>
 </html>
