@@ -153,8 +153,8 @@ noscript p{padding:10px}noscript a{color:inherit}
 /* Bound moving elements to a fixed scroll surface in the magnified view.
    Keep normal playback open all the way to the viewport edges. */
 #runway,#rail{position:absolute;inset:0;pointer-events:none}
-.zoomed #runway{inset:-1.9% min(-9%,calc(50% - 50vw));overflow:hidden}
-.zoomed #rail{inset:50% auto auto 50%;width:var(--width);aspect-ratio:100/217;transform:translate(-50%,-50%)}
+.zoomed #runway{inset:calc(0px - var(--roll-top)) min(-9%,calc(50% - 50vw)) calc(0px - var(--roll-base));overflow:hidden}
+.zoomed #rail{inset:calc(50% + (var(--top) - var(--bottom)) / 2) auto auto 50%;width:var(--width);aspect-ratio:100/217;transform:translate(-50%,-50%)}
 
 /* Continue the actual top and bottom roll colours on tall displays. */
 #surround .blue-roll,#surround .unpacked,#surround .after-dark{
