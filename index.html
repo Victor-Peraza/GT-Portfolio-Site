@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071633">
+  <meta name="description" content="Explore Victor Peraza’s Georgia Tech studio in stop-motion clay.">
+  <title>Tech Square · Victor Peraza</title>
+  <link rel="stylesheet" href="stage.css">
+  <link rel="stylesheet" href="silhouette.css">
+  <script>document.documentElement.classList.add("pending-set");if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('starting')</script>
+
+
+  <script src="wings.js" defer></script>
+  <link rel="stylesheet" href="channel.css">
+  <script src="channel.js" defer></script>
+  <script src="desk-hd.js" defer></script>
+  <script src="stage.js" defer></script>
+</head>
+<body>
+  <main aria-label="Victor Peraza’s Tech Square portfolio" id="theatre">
+    <div class="screen" id="screen">
+      <div class="stage" id="stage">
+        <div id="surround" aria-hidden="true">
+          <div class="blue-roll"></div><div class="unpacked"></div>
+          <div class="after-dark"></div><div class="paint-grain"></div>
+        </div>
+        <div id="plinth" aria-hidden="true"></div>
+        <div id="plates"><img class="still" src="square.webp" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" src="night.webp" alt="" fetchpriority="low"></div>
+        <video id="intro" playsinline muted preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+        <video id="buddy" playsinline muted preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+        <div id="runway" aria-hidden="true"><div id="rail"><canvas id="rays" aria-hidden="true" hidden></canvas><canvas id="outrider" aria-hidden="true" hidden></canvas></div></div>
+        <div id="remains" aria-hidden="true"></div>
+        <div id="performance">
+          
+          <canvas id="terminal" aria-hidden="true" width="240" height="168" hidden></canvas>
+        </div>
+        <canvas id="deskHD" hidden aria-hidden="true"></canvas>
+        <canvas id="idleCat" width="360" height="252" hidden aria-hidden="true"></canvas>
+        <canvas id="catVoice" width="360" height="252" hidden aria-hidden="true"></canvas>
+        <canvas id="nap" width="360" height="252" aria-hidden="true"></canvas>
+        <canvas id="channel" width="320" height="224" aria-hidden="true"></canvas>
+
+
+        <nav aria-label="Explore the miniature" id="hotspots">
+          <button id="biscuit" type="button" aria-label="Biscuit the cat · Meow" hidden></button>
+          <button id="power" type="button" aria-label="Robot · Night lighting" aria-pressed="false"></button>
+          <button aria-haspopup="dialog" aria-controls="card" data-detail="projects" aria-label="Projects"></button>
+          <button aria-haspopup="dialog" aria-controls="card" data-detail="bio" aria-label="Bio"></button>
+          <button aria-haspopup="dialog" aria-controls="card" data-detail="contact" aria-label="Contact"></button>
+          <button aria-haspopup="dialog" aria-controls="card" data-detail="bio" aria-label="About Victor"></button>
+        </nav>
+      </div>
+    </div>
+    <div id="controls">
+      <button type="button" id="transport" aria-controls="intro">
+        <svg class="again" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.2 11a8 8 0 1 1 1.9 6"/></svg>
+        <span>Replay intro</span>
+        <svg class="skip" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg>
+      </button>
+      <div class="timeline" aria-hidden="true"><i></i></div>
+      <button type="button" id="sound" aria-pressed="false" aria-label="Turn on sounds" title="Turn on sounds">
+        <span class="sound-label">Play with sound</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="silent" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 9q3 3 0 6M19 5q7 7 0 14"/></svg>
+      </button>
+      <button type="button" id="activity" aria-label="Pause animation" title="Pause animation" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14m8-14v14" stroke-width="3.7"/><path class="resume" d="M7 5v14l11-7z" fill="currentColor"/></svg>
+      </button>
+      <button type="button" id="closer" aria-pressed="false" aria-label="Look closer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.3" cy="10.3" r="6.8"/><path d="m15.6 15.6 5 5M7 10.3h6.6"/><path class="plus" d="M10.3 7v6.6"/></svg>
+      </button>
+      <button type="button" id="list" aria-controls="card" aria-haspopup="dialog" aria-label="Portfolio menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+    <p id="notice" class="sr" role="status"></p>
+  </main>
+  <dialog id="card" aria-labelledby="heading">
+    <div class="top">
+      <span class="label">Tech Square</span>
+      <button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <h1 id="heading" aria-live="polite"></h1>
+    <section id="bio"><p>I’m Victor. My ambition is to work at the frontier of AI and turn breakthroughs into better lives for people around the world.</p></section>
+    <section id="projects"><p>My first projects will appear here.</p></section>
+    <section id="contact">
+      <a href="mailto:victorperaza918@gmail.com">victorperaza918@gmail.com</a>
+      <a href="https://github.com/Victor-Peraza" rel="noopener" target="_blank">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/vperaza/" rel="noopener" target="_blank">LinkedIn ↗</a>
+    </section>
+    <nav aria-label="Portfolio links">
+      <button data-open="projects">Projects</button><button data-open="bio">Bio</button>
+      <button data-open="contact">Contact</button>
+    </nav>
+  </dialog>
+  <script>
+    // The navigation must also work while the deferred animation files load.
+    ;(() => {
+      const card=document.getElementById('card')
+      const titles={bio:'I’m Victor',contact:'Get in touch',projects:'Projects'}
+      // Browser tab focus may reveal just the outer edge of a magnified sign.
+      document.getElementById('hotspots').addEventListener('focusin',e=>{
+        if(e.target.matches('.zoomed button:focus-visible'))
+          e.target.scrollIntoView({block:'nearest',inline:'nearest'})
+      })
+      function openPage(which){
+        if(!card.open)window.dispatchEvent(new Event('techsquare:menu'))
+        document.getElementById('heading').textContent=titles[which]
+        card.querySelectorAll('section').forEach(s=>s.hidden=s.id!==which)
+        card.querySelectorAll('[data-open]').forEach(b=>b.hidden=b.dataset.open===which)
+        if(!card.open)card.showModal()
+        card.scrollTop=0
+        document.getElementById('close').focus({preventScroll:true})
+      }
+      document.getElementById('list').addEventListener('click',()=>openPage('bio'))
+      document.getElementById('close').addEventListener('click',()=>card.close())
+      document.querySelectorAll('[data-detail],[data-open]').forEach(b=>
+        b.addEventListener('click',()=>openPage(b.dataset.detail||b.dataset.open)))
+      card.addEventListener('click',e=>{
+        const r=card.getBoundingClientRect()
+        if(e.target===card&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))card.close()
+      })
+    })()
+  </script>
+  <noscript><p>Victor Peraza · <a href="mailto:victorperaza918@gmail.com">Email</a> · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
+</body>
+</html>

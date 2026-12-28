@@ -1,0 +1,213 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0b1c3a;--paper:#fff0d4;--gold:#ffbf55;--h:100vh;--bar:54px;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+@supports(height:100dvh){:root{--h:100dvh}}
+body{margin:0;background:#061327;color:var(--paper);font-family:"Avenir Next","Segoe UI",sans-serif}
+button,a{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{background:none;border:0;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;min-height:44px;font-size:14px;font-weight:650}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+[hidden]{display:none!important}
+#theatre{width:100%;height:var(--h);display:flex;align-items:center;justify-content:center;flex-direction:column;isolation:isolate;padding:var(--top) 0 var(--bottom);overflow:hidden;background:#062651}
+
+.screen{max-width:100%;width:max-content;flex:0 1 auto;min-height:0;overflow:visible;scrollbar-width:none;overscroll-behavior:contain;box-shadow:none}
+.screen::-webkit-scrollbar{display:none}
+.stage{position:relative;isolation:isolate;--width:min(85.5vw,calc((var(--h) - var(--bar) - var(--top) - var(--bottom)) * .442));width:var(--width);aspect-ratio:100/217;overflow:visible}
+.stage img,#intro,#hotspots{position:absolute;inset:0;width:100%;height:100%;display:block}
+.still,#intro{object-fit:fill;pointer-events:none;user-select:none}
+#performance{
+  pointer-events:none;position:absolute;
+  left:18.56639248%;top:31.26691933%;width:51.70387779%;height:14.07688143%;object-fit:fill;
+  isolation:isolate;opacity:0;
+  mask-image:linear-gradient(to right,transparent,#000 8% 90%,transparent),linear-gradient(to bottom,transparent,#000 12% 87%,transparent);
+  mask-composite:intersect
+}
+
+.alive:not(.playing) #performance,.cutaway #performance{opacity:1}
+#night{pointer-events:none;opacity:var(--night,0);user-select:none}
+#buddy{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#terminal{position:absolute;left:70.35%;top:42.4%;width:17.85%;height:21%;border-radius:6%;transform:rotate(1.6deg);box-shadow:0 0 18px #23ffae4d}
+#stage{transform-origin:49% 39%}
+
+
+#hotspots #power{left:30.2%;top:35.13%;width:17.15%;height:7.86%;border-radius:50%}
+#hotspots #power:hover{background:none;box-shadow:none}
+@media(hover:hover){#hotspots #power:hover{background:radial-gradient(ellipse,#fff7b422,transparent 70%)}}
+.cutaway #hotspots{pointer-events:none}
+
+
+.starting .still,.playing .still{visibility:hidden}
+.starting #hotspots,.playing #hotspots{visibility:hidden}
+.zoomed .screen{overflow:auto;width:100%;flex:1 1 auto;box-shadow:none}
+.zoomed .stage{--width:min(1600px,max(100vw,calc(var(--h) * .855)));margin:auto}
+#hotspots button{position:absolute;min-height:0;border-radius:16px;transition:box-shadow .16s}
+#hotspots button:focus-visible{box-shadow:inset 0 0 0 2px #ffe495,0 0 12px #ffa846a8;background:#fff2a90d}
+@media(hover:hover){#hotspots button:hover{box-shadow:inset 0 0 0 2px #ffe495,0 0 12px #ffa846a8;background:#fff2a90d}}
+#controls{position:relative;z-index:3;display:flex;align-items:center;flex-shrink:0;height:var(--bar);width:clamp(290px,43vh,480px);max-width:100%;gap:6px;padding:0 6px}
+#controls button{border-radius:13px;padding:0 8px;min-width:44px}
+@media(hover:hover){#controls button:hover{color:var(--gold);background:#fee8be12}}
+#transport svg{color:var(--gold);width:18px}
+#controls .timeline{flex:1;min-width:10px;height:3px;background:#f4f0e052;overflow:hidden;border-radius:4px;margin:0 8px 0 5px}
+.timeline i{background:var(--gold);display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0)}
+#theatre:not(.playing) .timeline{background:#ffffff24;height:1px}
+#theatre:not(.playing) .timeline i,.playing .again,#theatre:not(.playing) .skip,.zoomed .plus{display:none}
+dialog{color:#261c24;background:linear-gradient(154deg,#fff5df,#f4d4a5);width:min(420px,calc(100vw - 32px));max-height:calc(100% - 40px);padding:18px 25px 25px;border:2px solid #ffedc9;box-shadow:inset 0 -5px #d9a66988,0 7px 0 #935832,0 15px 50px #02061766;border-radius:24px 25px 22px 26px}
+dialog::backdrop{background:#020a23af}
+dialog .top{display:flex;align-items:center;justify-content:space-between}
+.label{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#74421f}
+dialog h1{font:700 32px/1.13 Georgia,serif;color:#162447;margin:7px 0 14px;letter-spacing:-1px}
+dialog p,dialog a{font-size:17px;line-height:1.55;overflow-wrap:anywhere;margin:0}
+dialog a{display:block;color:#133f71;font-weight:600;padding:9px 0;text-underline-offset:4px}
+dialog nav{display:flex;flex-wrap:wrap;gap:5px 13px;border-top:1px solid #9e6f4f5e;margin-top:19px;padding-top:6px}
+dialog nav button{color:#223662;min-height:42px}
+@media(hover:hover){dialog nav button:hover{color:#934415}}
+dialog :is(button,a):focus-visible{outline-color:#1a4374}
+#close{width:44px;background:#e7ba84;border-radius:50%;box-shadow:0 2px 0 #945838}
+#controls{width:clamp(340px,48vh,510px);gap:2px}
+#controls #transport{white-space:nowrap;padding:0 4px}
+#sound[aria-pressed="true"]{color:var(--gold)}
+#sound[aria-pressed="true"] .silent,#sound[aria-pressed="false"] .audible,#activity.rest .pause,#activity:not(.rest) .resume{display:none}
+@media(max-width:350px){#controls .timeline{display:none}#controls{justify-content:space-between;gap:0}#controls #transport{font-size:12px;gap:3px}}
+noscript p{padding:10px}noscript a{color:inherit}
+@media(max-width:520px){#controls{width:100%;padding:0 6px}dialog{padding:14px 21px 18px}}
+@media(max-height:530px) and (orientation:landscape){:root{--bar:0px}#controls{position:absolute;bottom:12px;right:12px;height:auto;flex-direction:column;width:auto}#controls .timeline{display:none}#controls button{background:#061327aa}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.sound-label{display:none}
+#sound.offer{background:#ffe7b9;color:#392321;box-shadow:0 3px 0 #bd7842;min-height:36px}
+#sound.offer .sound-label{display:block;font-size:12px;white-space:nowrap}
+#sound.offer svg .silent{display:none}
+#sound.offer svg .audible{display:block}
+#sound.offer svg{order:-1;width:16px}
+@media(max-width:394px){
+  .playing #controls:has(.offer) .timeline{display:none}
+  .playing #controls:has(.offer){justify-content:space-between}
+  .playing #controls:has(.offer) #transport{font-size:12px;gap:3px}
+}
+@media(max-width:335px){#sound.offer .sound-label{font-size:11px}#controls #sound.offer{padding:0 5px;gap:3px}}
+
+
+/* Match the portrait gate. The roll travels with the camera. */
+#surround{
+  --roll-width:calc(var(--width) * 6.285714286);
+  --roll-height:calc(var(--width) * 3.121754386);
+  position:absolute;pointer-events:none;user-select:none;z-index:-1;
+  width:max(100vw,100%);height:calc(100% + 200vh);left:50%;top:-100vh;
+  transform:translateX(-50%);isolation:isolate;
+}
+#surround>div{position:absolute;inset:0;
+  background-size:var(--roll-width) var(--roll-height), 2px var(--roll-height);
+  background-position:center;background-repeat:no-repeat,repeat-x;
+}
+#surround .blue-roll{background-color:#052456}
+#surround .unpacked{opacity:0}
+.starting #surround .unpacked,.playing.unpacking #surround .unpacked{opacity:1}
+
+#surround .after-dark{background-color:#020a20;opacity:var(--night,0)}
+#surround .paint-grain{
+  background-image:url('clay-grain.png');background-repeat:repeat;
+  background-size:clamp(86px,calc(var(--width) * .29),242px) auto;
+  mix-blend-mode:soft-light;opacity:.215;
+
+}
+#controls{text-shadow:0 1px 3px #021633}
+#controls svg{filter:drop-shadow(0 1px 2px #00163688)}
+
+
+#theatre:not(.alive) #buddy{visibility:hidden}
+
+.pending-set :is(#plates,#performance,#channel,#hotspots,#tvDock),
+.starting #performance{visibility:hidden}
+.pending-set #theatre:not(.playing) #surround .unpacked{opacity:1}
+#theatre.unavailable #notice{position:absolute;clip-path:none;width:auto;height:auto;max-width:90%;white-space:normal;text-align:center}
+@media (orientation:landscape) and (max-height:530px) {
+  #controls{right:max(8px,env(safe-area-inset-right));bottom:calc(8px + var(--bottom))}
+}
+@media (orientation:landscape) and (max-height:530px) and (max-aspect-ratio: 3/2),
+       (orientation:landscape) and (max-height:258px) {
+  #controls{bottom:var(--bottom);right:env(safe-area-inset-right,0px);height:calc(var(--h) - var(--top) - var(--bottom));flex-flow:column wrap-reverse;align-content:flex-start;justify-content:center;gap:0;width:auto;padding:0}
+  #controls #transport span,#controls #sound .sound-label{display:none}
+  #controls #transport,#controls #sound{padding:0;min-height:44px}
+  #controls .timeline{display:none}
+}
+
+/* Keep the high-resolution set around the active shot. */
+#theatre:not(.cutaway) #performance{visibility:hidden}
+#theatre.cutaway #performance{mask-image:linear-gradient(to right,transparent,black 8% 90%,transparent),linear-gradient(to bottom,transparent,black 12% 81%,transparent 88%)}
+#buddy,#remains,#nap{pointer-events:none;user-select:none;visibility:hidden}
+#theatre.alive:not(.playing):not(.cutaway) #buddy{visibility:visible}
+#buddy{
+  mask-image:linear-gradient(to right,transparent 15%,black 21% 69%,transparent 76%),linear-gradient(to bottom,transparent 28%,black 32% 50%,transparent 53%);
+  mask-composite:intersect;
+}
+#remains,#remains::after{position:absolute;inset:0;background:url(dayfly.png) center/100% 100% no-repeat}
+#remains::after{content:"";background-image:url(nightfly.png);opacity:var(--night,0)}
+#theatre.fallen:not(.playing) #remains,.cutaway #nap{visibility:visible}
+
+#theatre:is(.story,.cutaway) :is(#channel,#tvDock){visibility:hidden!important}
+
+#rays{position:absolute;inset:0;pointer-events:none;z-index:2}
+.playing #rays,.cutaway #rays{display:none}
+
+/* Do not let the rectangular MP4 background cover the silhouette. */
+#theatre[data-scene="fly"] #buddy,
+#theatre[data-scene="rescue"] #buddy{
+  mask-composite:add;mask-repeat:no-repeat;mask-position:0 0;
+  mask-image:var(--mask-fly);mask-size:1000% 1000%;
+}
+#theatre[data-scene="rescue"] #buddy{mask-image:var(--mask-rescue);mask-size:1000% 1400%}
+#theatre[data-scene="idle"] #buddy{mask-position:0 0!important}
+#theatre.sweeping #buddy{opacity:0}
+#outrider{position:absolute;pointer-events:none;user-select:none}
+#theatre:is(.playing,.cutaway,:not(.alive)) #outrider{display:none}
+#rays{z-index:auto}
+#hotspots{z-index:1}
+/* Include the full 60-unit overscan in the scrollable area at both zoom stops. */
+.zoomed .screen{
+  --inspection:min(1600px,max(100vw,calc(var(--h) * .855)));
+  padding:calc(var(--inspection) * .042) calc(var(--inspection) * .09);
+  overflow:auto;
+}
+.zoomed #plates{overflow:visible;inset:0}
+.zoomed #stage #plates img{
+  left:-3.5252644%;top:-1.62425555%;bottom:auto;transform:none;
+  width:107.0505288%;height:103.2485111%;
+}
+.zoomed #surround{width:max(100vw,118%);top:-2%;height:104%}
+.zoomed #stage{overflow:visible}
+
+/* Bound moving elements to a fixed scroll surface in the magnified view.
+   Keep normal playback open all the way to the viewport edges. */
+#runway,#rail{position:absolute;inset:0;pointer-events:none}
+.zoomed #runway{inset:-1.9% min(-9%,calc(50% - 50vw));overflow:hidden}
+.zoomed #rail{inset:50% auto auto 50%;width:var(--width);aspect-ratio:100/217;transform:translate(-50%,-50%)}
+
+/* Continue the actual top and bottom roll colours on tall displays. */
+#surround .blue-roll,#surround .unpacked,#surround .after-dark{
+  background-size:var(--roll-width) var(--roll-height),2px var(--roll-height),100% 100%;
+  background-repeat:no-repeat,repeat-x,no-repeat;
+}
+#surround .blue-roll{background-image:url('sweep.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#09183a 50%)}
+#surround .unpacked{background-image:url('opening.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#09183a 50%)}
+#surround .after-dark{background-image:url('midnight.webp'),url('midnight-edge.png'),linear-gradient(#020210 50%,#000413 50%)}
+#theatre.cutaway:not(.zoomed) #controls{background:none}
+
+.zoomed #hotspots button{scroll-margin:6px}
+@media(max-width:285px){#controls #transport span,#controls #sound .sound-label{display:none}}
+
+#hotspots #biscuit{left:51.1%;top:42.25%;width:15.3%;height:6.15%;border-radius:50%}
+#hotspots #biscuit:hover:not(:focus-visible){box-shadow:none;background:none}
+
+/* Crop in the 800 x 1736 camera, from (407,743) to (527,827). */
+#nap,#idleCat,#catVoice{position:absolute;left:50.875%;top:42.79953917%;width:15%;height:4.83870968%;pointer-events:none}
+#theatre:not(.alive) #catVoice,#theatre:is(.playing,.story,.cutaway) #catVoice{display:none}
+
+#theatre:is(.playing,.story,:not(.alive)):not(.cutaway) #deskHD,
+#theatre:is(.playing,.story,.cutaway,:not(.alive)) #idleCat{display:none}
+#deskHD{pointer-events:none}
+/* Same 2400 x 5208 camera. Decode only the animated room during idle. */
+#theatre[data-scene="idle"] #buddy{
+  inset:auto;left:21.875%;top:29.032258064516128%;width:50%;height:22.580645161290324%;
+  mask-image:linear-gradient(to right,transparent,black 4% 96%,transparent),linear-gradient(to bottom,transparent,black 5% 95%,transparent);
+}
+#theatre.detailed.alive[data-scene="idle"] #buddy{opacity:0}

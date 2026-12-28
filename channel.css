@@ -1,0 +1,14 @@
+/* Align the live screen with the softly tilted clay bezel. */
+#channel {
+ position:absolute;left:54.93537%;top:37.24959%;width:9.400706%;height:3.031944%;
+ pointer-events:none;transform:rotate(1.6deg);border-radius:5% / 7%;
+ background:#020c09;box-shadow:inset 0 0 5px #001008;
+ filter:brightness(calc(.88 + var(--night,0)*.39)) saturate(1.12);
+}
+.starting #channel,.playing #channel,#stage:has(#terminal:not([hidden])) #channel{visibility:hidden}
+
+#tvDock{
+ position:absolute;left:59.635723%;top:38.765562%;width:640px;height:448px;
+ pointer-events:none;z-index:0;transform-origin:50% 50%
+}
+#tvDock iframe{display:block;width:100%;height:100%;border:0}
