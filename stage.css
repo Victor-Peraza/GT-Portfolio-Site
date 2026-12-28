@@ -130,7 +130,8 @@ noscript p{padding:10px}noscript a{color:inherit}
 /* Include the full 60-unit overscan in the scrollable area at both zoom stops. */
 .zoomed .screen{
   --inspection:min(1600px,max(100vw,calc(var(--h) * .855)));
-  padding:calc(var(--inspection) * .042) calc(var(--inspection) * .09);
+  padding:var(--roll-top) calc(var(--inspection) * .09) var(--roll-base);
+  overscroll-behavior:none;
   overflow:auto;
 }
 .zoomed #plates{overflow:visible;inset:0}
@@ -138,7 +139,15 @@ noscript p{padding:10px}noscript a{color:inherit}
   left:-3.5252644%;top:-1.62425555%;bottom:auto;transform:none;
   width:107.0505288%;height:103.2485111%;
 }
-.zoomed #surround{width:max(100vw,118%);top:-2%;height:104%}
+.zoomed #surround{
+  width:max(100vw,118%);
+  top:calc(0px - var(--roll-top));
+  height:calc(100% + var(--roll-top) + var(--roll-base));
+}
+/* Keep the fold locked to the model even when the safe insets differ. */
+.zoomed #surround>div{
+  background-position:center calc(50% + (var(--top) - var(--bottom)) / 2)
+}
 .zoomed #stage{overflow:visible}
 
 /* Bound moving elements to a fixed scroll surface in the magnified view.
@@ -152,9 +161,9 @@ noscript p{padding:10px}noscript a{color:inherit}
   background-size:var(--roll-width) var(--roll-height),2px var(--roll-height),100% 100%;
   background-repeat:no-repeat,repeat-x,no-repeat;
 }
-#surround .blue-roll{background-image:url('sweep.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#09183a 50%)}
-#surround .unpacked{background-image:url('opening.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#09183a 50%)}
-#surround .after-dark{background-image:url('midnight.webp'),url('midnight-edge.png'),linear-gradient(#020210 50%,#000413 50%)}
+#surround .blue-roll{background-image:url('sweep.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#081838 50%)}
+#surround .unpacked{background-image:url('opening.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#081838 50%)}
+#surround .after-dark{background-image:url('midnight.webp'),url('midnight-edge.png'),linear-gradient(#01020f 50%,#000514 50%)}
 
 .zoomed #hotspots button{scroll-margin:6px}
 
@@ -251,7 +260,16 @@ noscript p{padding:10px}noscript a{color:inherit}
 
 /* Keep the close-up pannable, with the first view spanning at least
    the left signs through the chair. Respect the landscape safe area. */
-#theatre.zoomed{--detail-width:min(1600px,max(100vw,min(134vw,calc(var(--h)*.855))))}
+/* The roll fills the scrollport up to the glass. Put the safe-area
+   spacing inside the scrollable surface. A very tall window may need
+   extra paper above and below the existing 100:217 portrait. */
+#theatre.zoomed{
+  --detail-width:min(1600px,max(100vw,min(134vw,calc(var(--h)*.855))));
+  --roll-margin:max(calc(var(--detail-width) * .042),calc((var(--h) - var(--top) - var(--bottom) - var(--detail-width) * 2.17) / 2));
+  --roll-top:calc(var(--roll-margin) + var(--top));
+  --roll-base:calc(var(--roll-margin) + var(--bottom));
+  padding:0;
+}
 #theatre.zoomed .screen{--inspection:var(--detail-width)}
 #theatre.zoomed .stage{--width:var(--detail-width)}
 @media (orientation:landscape) and (max-height:530px){
@@ -259,11 +277,13 @@ noscript p{padding:10px}noscript a{color:inherit}
     --dock:0px;
     --view-width:calc(100vw - var(--dock) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
     --detail-width:min(calc(var(--view-width) - 14px),calc((var(--h) - var(--top) - var(--bottom)) * 1.6));
-    flex-direction:row;padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
+    flex-direction:row;
   }
-  #theatre.zoomed .screen{width:auto;height:100%;flex:1 1 0;min-width:0}
-  #theatre.zoomed #surround{width:max(118%,var(--view-width))}
-  #theatre.zoomed #runway{inset-inline:min(-9%,calc(50% - var(--view-width) / 2))}
+  #theatre.zoomed .screen{
+    width:auto;height:100%;flex:1 1 0;min-width:0;
+    padding-left:calc(var(--inspection) * .09 + env(safe-area-inset-left,0px));
+    padding-right:calc(var(--inspection) * .09 + env(safe-area-inset-right,0px));
+  }
 }
 
 #theatre.playing #stage #plates img.still:not([hidden]){pointer-events:none;-webkit-user-drag:none}
