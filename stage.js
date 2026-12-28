@@ -68,15 +68,17 @@
     fly:['02-Fly.mp4','02-Night-Fly.mp4'],
     rescue:['03-UFO.mp4','03-Night-UFO.mp4']
   }
-  const nap=new Image(), napInk=el('nap').getContext('2d')
+  const napInk=el('nap').getContext('2d')
+  const mouths=['meow-day.webp','meow-night.webp']
   function loadNight(){
     if(!nightPlate.hasAttribute('src')||nightPlate.complete&&!nightPlate.naturalWidth)
       nightPlate.src=nightPlate.dataset.src
-    if(!nap.src||nap.complete&&!nap.naturalWidth)nap.src='nap.webp'
+    stageArt.load('nap-switch.webp',1)
   }
   const sleepKeys={"on":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,18,18],"off":[18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,15,20,12,11,10,21,22,23,24,2,2,2,2,25,26,27,28,0]}
   function sleep(i,amount){
-    if(!nap.naturalWidth)return
+    const nap=stageArt.get('nap-switch.webp')
+    if(!nap)return
     const at=sleepKeys[dark?'off':'on'][i]
     napInk.clearRect(0,0,360,252)
     for(const index of [at,at+29]){
@@ -126,9 +128,11 @@
         stopVoice()
         return
       }
-      if(nap.naturalHeight>=2268&&tile!==last){
+      const mouth=stageArt.get(mouths[+dark])
+      if(mouth&&tile!==last){
+        const col=dark?6:5, index=dark?tile-15:tile
         ink.clearRect(0,0,360,252)
-        ink.drawImage(nap,(tile+58)%10*360,Math.floor((tile+58)/10)*252,360,252,0,0,360,252)
+        ink.drawImage(mouth,index%col*360,Math.floor(index/col)*252,360,252,0,0,360,252)
         face.hidden=false
         last=tile
       }
@@ -507,6 +511,18 @@ new ResizeObserver(fitApproach).observe(picture)
     const turn=++generation
     source()
     buddy.muted=!audible
+    if(kind==='idle'){
+      // The native player may start immediately on Skip, direct links or
+      // recovery. Hold the clock until its two earliest HD groups are ready.
+      if(dark){
+        if(!stageArt.get(mouths[1])||!stageArt.get(groom(true)))await prepareRoom(true)
+      }else if(!stageArt.get(mouths[0])||!stageArt.get(groom(false,1))||
+               !stageArt.get(stageArt.row('desk',1))){
+        await prepareDay()
+        await stageArt.pair(1,0)
+      }else stageArt.ahead()
+      if(turn!==generation||switching||document.hidden||detail.open||!active)return
+    }
     try{await buddy.play()}
     catch(e){
       if(turn!==generation||document.hidden)return
@@ -562,13 +578,20 @@ new ResizeObserver(fitApproach).observe(picture)
   }
   const catTracks=[[0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,8,9,9,10,11,12,13,14,15,16,17,18,19,19,19,19,19,19,19,19,19,20,20,20,20,20,20,20,20,20,20,20,20,21,22,23,24,25,26,27,27,27,27,27,27,27,27,27,28,29,29,27,27,27,27,30,31,32,33,34,35,35,35,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,49,49,49,44,45,46,47,48,49,49,49,49,49,44,45,46,47,48,49,49,50,51,52,53,54,55,56,56,56,57,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,71,71,71,71,66,67,68,69,70,71,71,72,73,74,75,76,77,78,78,78,78,78,79,80,81,81,81,82,83,84,85,86,87,88,89,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,92,92,93,93,93,93,93,93,93,94,95,96,97,98,99,99,99,99,99,99,99,99,99,100,101,101,102,103,104,105,106,107,108,108,108,108,108,108,108,108,108,108,108,108,108,108,108,109,110,111,112,113,114,114,114,114,114,114,114,114,114,114,115,115,115,115,115,115,116,117,118,119,120,121,122,123,123,123,123,123,123,123,123,123,123,124,124,123,123,123,123,123,123,123,123,125,126,127,128,129,130,131,132,133,133,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,6,7,8,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0]]
   const idleFace=el('idleCat'), idleInk=idleFace.getContext('2d')
-  const idleSheets=[new Image(),new Image()]
+  const groom=(night,block=0)=>night?'groom-night.webp':stageArt.row('groom',block)
   let lastCat=-1
   function prepareRoom(mode){
     if(mode)loadNight()
-    const img=idleSheets[+mode]
-    if(!img.src)img.src=mode?'groom-night.webp':'groom-day.webp'
-    return hdDesk.prepare(mode)
+    return Promise.all([
+      hdDesk.prepare(mode),stageArt.load(groom(mode),0),stageArt.load(mouths[+mode],1)
+    ]).then(images=>images.every(Boolean))
+  }
+  function prepareDay(){
+    return prepareRoom(false).then(ok=>{
+      if(!ok)return false
+      stageArt.ahead()
+      return true
+    })
   }
   function releaseRoom(){
     stage.classList.remove('detailed')
@@ -579,13 +602,19 @@ new ResizeObserver(fitApproach).observe(picture)
   function roomFrame(t,opening=false){
     if(!opening&&(kind!=='idle'||switching||state!=='ready'||buddy.readyState<2||stage.classList.contains('cutaway')))return
     const n=Math.max(0,Math.min(335,Math.floor(t*12+.0001)))
-    const sheet=idleSheets[+dark],j=catTracks[+dark][n],cols=dark?3:10
-    if(!sheet.src)prepareRoom(dark)
+    const j=catTracks[+dark][n],cols=dark?3:10
+    const block=dark?0:j>=80?3:j>=40?2:j>=10?1:0
+    const file=groom(dark,block),sheet=stageArt.get(file)
     hdDesk.draw(n,dark)
-    if(!sheet.naturalWidth||deskHD.hidden)return
+    if(!sheet||deskHD.hidden){
+      // Never leave a partial HD layer hiding the underlying movie.
+      releaseRoom()
+      if(!sheet)stageArt.load(file,0)
+      return
+    }
     if(lastCat!==j+1000*dark){
       idleInk.clearRect(0,0,360,252)
-      idleInk.drawImage(sheet,j%cols*360,Math.floor(j/cols)*252,360,252,0,0,360,252)
+      idleInk.drawImage(sheet,j%cols*360,Math.floor(j/cols)*252-[0,252,1008,2016][block],360,252,0,0,360,252)
       lastCat=j+1000*dark
     }
     idleFace.hidden=false
@@ -695,9 +724,9 @@ new ResizeObserver(fitApproach).observe(picture)
     // robot and cat exposures change, including during video handoff.
     const pausedIdle=quick&&kind==='idle'&&buddy.hasAttribute('src')
     const posesReady=quick?(pausedIdle?Promise.all([
-      hdDesk.prepare(!dark),idleSheets[+!dark].decode().catch(()=>false)
+      prepareRoom(!dark)
     ]).then(()=>false):false):Promise.all([
-      hdDesk.prepare(false),hdDesk.prepare(true),nap.decode().then(()=>true,()=>false)
+      prepareRoom(false),prepareRoom(true),stageArt.load('nap-switch.webp',0)
     ]).then(assets=>assets.every(Boolean))
     if(!quick&&audible){
       // Grant playback during the gesture without starting the effect early.
@@ -711,7 +740,7 @@ new ResizeObserver(fitApproach).observe(picture)
       el('notice').textContent='Could not load the night scene. Please try again.'
       settle()
     }
-    switchWatch=setTimeout(failed,18000)
+    switchWatch=setTimeout(failed,60000)
     Promise.all([nightPlate.decode(),posesReady]).then(([,poseReady])=>{
       if(token!==relayToken)return
       clearTimeout(switchWatch)
@@ -780,8 +809,15 @@ new ResizeObserver(fitApproach).observe(picture)
     setupChannel(()=>kind==='idle'&&sceneReady&&state==='ready'&&active&&!document.hidden&&!switching&&!detail.open)
   function reveal(reason){
     el('preparing').hidden=true
-    prepareRoom(dark)
-    if(!softStart&&!dark)loadNight()
+    if(dark)prepareRoom(true)
+    else prepareDay().then(async ok=>{
+      if(!ok||softStart)return
+      // Skip can be pressed well before any throughput estimate exists.
+      // Never let speculative night traffic compete for the first idle rows.
+      await stageArt.pair(1,1)
+      await stageArt.load('groom-day-2.webp',3)
+      if(state==='ready'&&!dark)loadNight()
+    })
     stage.classList.remove('unavailable')
     el('hotspots').inert=false
     el('notice').textContent='Tech Square is ready. Choose Projects, Bio or Contact, select the robot to switch the studio light, or select Biscuit during idle.'
@@ -800,10 +836,14 @@ new ResizeObserver(fitApproach).observe(picture)
     clearTimeout(timeout)
     cancelAnimationFrame(handle)
     film.pause()
+    const request=openingRequest
+    openingRequest=null
+    request?.abort()
+    if(stream)detachStream()
     film.muted=true
     wings?.clear()
     stage.classList.remove('seat-ready','set-ready')
-    stage.style.removeProperty('--seat-opacity')
+    for(const key of ['seat-opacity','shop-reveal','road-reveal','bench-reveal'])stage.style.removeProperty('--'+key)
     stage.classList.remove('playing')
     label.textContent='Replay intro'
     play.setAttribute('aria-label',label.textContent)
@@ -812,13 +852,19 @@ new ResizeObserver(fitApproach).observe(picture)
     if(sceneReady)reveal(reason)
     else if(!plateTask)unavailable()
   }
+  let lastSetup=-1
   function track(){
     if(state!=='playing')return
     const pose=Math.floor(film.currentTime*12)
     wings.tick(pose)
     // Bring the actual first idle layers in as the desk comes to rest.
+    if(pose>=54&&lastSetup<0&&sceneReady){
+      lastSetup=0
+      picture.querySelector('#plates .still').decode().catch(()=>{})
+    }
     const seating=pose>=72&&sceneReady
-    if(seating){
+    if(seating&&(lastSetup!==pose||idleFace.hidden||deskHD.hidden)){
+      lastSetup=pose
       roomFrame(0,true)
       stage.style.setProperty('--seat-opacity',Math.min(1,(pose-71)/7))
       // Each row settles separately. Let the last car and bench finish first.
@@ -890,18 +936,17 @@ new ResizeObserver(fitApproach).observe(picture)
       if(valid())finish('blocked')
     }
   }
-  // A streaming preload stops after a couple of seconds on some phones.
-  // Buffer this short master once so its native clock drives every cue.
+  // Complete-file fallback for local playback, weak links and browsers
+  // without compatible Media Source support.
   let openingRequest=null
-  function loadOpening(){
-    if(film.getAttribute('src')&&!film.error){film.currentTime=0;return}
+  function bufferMaster(){
     const source='curtain-up.mp4'
     if(location.protocol==='file:'||film.error){
       film.src=source
       return
     }
-    if(!openingRequest)openingRequest=new Promise(resolve=>{
-      const request=new XMLHttpRequest()
+    return new Promise(resolve=>{
+      const request=openingRequest=new XMLHttpRequest()
       request.open('GET',source)
       request.responseType='blob'
       request.timeout=90000
@@ -911,14 +956,127 @@ new ResizeObserver(fitApproach).observe(picture)
           el('preparing').textContent='Loading intro · '+Math.floor(100*event.loaded/event.total)+'%'
       }
       request.onloadend=()=>{
-        film.src=request.status===200&&request.response?.size?
-          URL.createObjectURL(request.response):source
+        if(request===openingRequest){
+          openingRequest=null
+          if(request.status===200&&request.response?.size)attachMovie(request.response)
+          else film.src=source
+        }
         resolve()
       }
       request.send()
-    }).finally(()=>{openingRequest=null})
-    return openingRequest
+    })
   }
+  // One continuous fetch of the stream-copy MP4. Native preload can suspend
+  // at three seconds, before the two largest packets have arrived.
+  const format='video/mp4; codecs="avc1.640032, mp4a.40.2"'
+  let stream=null, movieURL=''
+  function attachMovie(value){
+    if(movieURL)URL.revokeObjectURL(movieURL)
+    movieURL=URL.createObjectURL(value)
+    film.src=movieURL
+  }
+  function detachStream(){
+    stream?.abort()
+    stream=null
+    film.removeAttribute('src')
+    film.load()
+    URL.revokeObjectURL(movieURL)
+    movieURL=''
+  }
+  function eventOnce(target,event,signal){
+    return new Promise((resolve,reject)=>{
+      const done=e=>{
+        target.removeEventListener(event,done)
+        target.removeEventListener('error',done)
+        signal.removeEventListener('abort',done)
+        if(e.type===event)resolve()
+        else reject(Error(e.type))
+      }
+      target.addEventListener(event,done)
+      target.addEventListener('error',done)
+      signal.addEventListener('abort',done,{once:true})
+    })
+  }
+  async function deliver(control,rate,ready){
+    const signal=control.signal
+    const media=new MediaSource()
+    const opened=eventOnce(media,'sourceopen',signal)
+    attachMovie(media)
+    await opened
+    const track=media.addSourceBuffer(format)
+    media.duration=7.168
+    const response=await fetch('curtain-stream.mp4',{signal,priority:'high'})
+    if(!response.ok||!response.body)throw Error('Intro stream unavailable')
+    const reader=response.body.getReader()
+    const size=16207981
+    const start=performance.now()
+    let bytes=0, block=0, chunks=[], started=false
+    while(true){
+      const {value,done}=await reader.read()
+      if(!done){chunks.push(value);block+=value.byteLength}
+      if(!done&&block<160000)continue
+      // Prime the decoder just before playback. Feeding a paused, offscreen
+      // video several seconds early throttles its first frame callbacks.
+      if(!started&&!done){
+        const loaded=bytes+block
+        const speed=Math.min(rate,loaded/Math.max(1,performance.now()-start))
+        // Protect the final large packet at 5.92 s, even on a 10 Mbps link.
+        const threshold=size-Math.min(6100000,speed*4250)
+        if(loaded<threshold){
+          el('preparing').textContent='Loading intro · '+Math.floor(100*loaded/threshold)+'%'
+          watchdog()
+          continue
+        }
+      }
+      if(block){
+        const data=new Uint8Array(block)
+        let offset=0
+        for(const piece of chunks){data.set(piece,offset);offset+=piece.length}
+        track.appendBuffer(data)
+        await eventOnce(track,'updateend',signal)
+        bytes+=block
+        chunks=[]
+        block=0
+        watchdog()
+      }
+      if(!started&&film.buffered.length&&film.buffered.end(0)>2){
+        started=true
+        ready()
+      }
+      if(done)break
+    }
+    if(bytes!==size)throw Error('Incomplete intro')
+    media.endOfStream()
+    stream=null
+    stageArt.ahead()
+    ready()
+  }
+  async function loadOpening(token){
+    if(film.getAttribute('src')&&!film.error){film.currentTime=0;return}
+    if(location.protocol==='file:'||film.error||!window.MediaSource||
+       !MediaSource.isTypeSupported?.(format)||!window.ReadableStream||!window.AbortController)
+      return bufferMaster()
+    await Promise.all([plateTask,stageArt.load('wings.webp',0),stageArt.load('entrances.webp',0),prepareRoom(false)])
+    if(version!==token)return
+    const rate=stageArt.rate()
+    if(rate<1050||navigator.connection?.saveData)return bufferMaster()
+    const control=stream=new AbortController()
+    return new Promise(resolve=>{
+      deliver(control,rate,resolve).catch(async()=>{
+        if(stream!==control||token!==version){resolve();return}
+        const at=film.currentTime
+        film.pause()
+        detachStream()
+        await bufferMaster()
+        if(version===token&&introReady){
+          film.currentTime=at
+          playIntro()
+        }
+        resolve()
+      })
+    })
+  }
+
   async function begin(){
     if(!sceneReady)loadPlate()
     stage.classList.remove('unavailable')
@@ -928,7 +1086,7 @@ new ResizeObserver(fitApproach).observe(picture)
     stopDesk()
     planWork(true)
     film.preload='auto'
-    const deskReady=prepareRoom(false)
+    lastSetup=-1
     const loading=el('preparing')
     el('retry').hidden=true
     loading.textContent='Setting the stage…'
@@ -948,19 +1106,26 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!wings){finish('assets');return}
     el('hotspots').inert=true
     film.muted=!audible
-    const filmReady=loadOpening()
+    const filmReady=loadOpening(token)
     // Count completed decodes. Slow downloads are progress, not playback stalls.
     let decoded=0
     function markReady(){
       if(version!==token)return
       watchdog()
       decoded++
-      if(!openingRequest)loading.textContent=decoded<12?'Setting the stage · '+decoded+'/12':'Starting the show…'
+      if(!openingRequest)loading.textContent=decoded<10?'Setting the stage · '+decoded+'/10':'Starting the show…'
     }
     try{
-      const sets=wings.start(()=>version===token,markReady,filmReady)
-      await Promise.all([sets,filmReady,Promise.resolve(plateTask).then(markReady),
-        deskReady.then(markReady),idleSheets[0].decode().catch(()=>false).then(markReady)])
+      const sets=wings.start(()=>version===token,markReady,filmReady,plateTask)
+      await Promise.all([sets,filmReady,Promise.resolve(plateTask).then(markReady)])
+      if(version!==token)return
+      const rate=stageArt.rate()
+      const first=stream?prepareRoom(false):prepareDay()
+      // Unknown or slow connection: buffer both early groups before motion.
+      if(rate<1050){
+        await first
+        await stageArt.pair(1,0)
+      }
       if(version!==token)return
       if(!sceneReady){finish('assets');return}
     }catch(e){if(version===token)finish('assets');return}
@@ -983,7 +1148,8 @@ new ResizeObserver(fitApproach).observe(picture)
   film.addEventListener('error',()=>finish('media error'))
   film.addEventListener('timeupdate',()=>{
     watchdog()
-    if(state==='playing'&&active&&film.currentTime>2.7&&!buddy.getAttribute('src')){
+    if(state==='playing'&&active&&!stream&&film.currentTime>2.7&&!buddy.getAttribute('src')&&
+       (stageArt.get(mouths[0])||film.currentTime>5.2)){
       buddy.preload='auto'
       source()
     }

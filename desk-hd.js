@@ -25,38 +25,49 @@ function makeHDDesk(canvas) {
       const d=runs[i]>>>6, n=(runs[i]&63)*s, u=runs[i+1]
       const x=d*s%width,y=Math.floor(d*s/width)*s
       if(frame)g.clearRect(x,y,n,s)
-      g.drawImage(sheet,u%c*s,Math.floor(u/c)*s,n,s,x,y,n,s)
+      const top=Math.floor(u/c)*s
+      const block=src===assets[1]?0:top>=1504?3:top>=768?2:top>=608?1:0
+      const image=block?stageArt.get(stageArt.row('desk',block)):sheet
+      if(!image){
+        loadBlock(block)
+        return false
+      }
+      g.drawImage(image,u%c*s,top-[0,608,768,1504][block],n,s,x,y,n,s)
     }
   }
   const byMode=[null,null]
   let day=-1,night=-1,light=-1,painted=''
+  const fetching=new Set()
+  function loadBlock(block){
+    if(fetching.has(block))return
+    fetching.add(block)
+    stageArt.load(stageArt.row('desk',block),0).then(image=>{
+      if(image)paint()
+      setTimeout(()=>fetching.delete(block),1000)
+    })
+  }
   function load(mode){
     if(byMode[mode])return byMode[mode].ready
-    const sheet=new Image()
-    const src=assets[mode]
-    let done
-    const ready=new Promise(resolve=>{done=resolve})
-    byMode[mode]={sheet,ready}
-    sheet.decoding='async'
-    sheet.onload=()=>{
+    const slot=byMode[mode]={}
+    slot.ready=stageArt.load(mode?'desk-night.webp':stageArt.row('desk',0),0).then(sheet=>{
+      if(!sheet){slot.failed=true;return false}
+      slot.sheet=sheet
       const base=document.createElement('canvas')
       base.width=width;base.height=height
       const g=base.getContext('2d')
       g.imageSmoothingEnabled=false
-      copy(g,sheet,src,0)
-      byMode[mode].base=base
-      done(true)
+      copy(g,sheet,assets[mode],0)
+      slot.base=base
       paint()
-    }
-    sheet.onerror=()=>{byMode[mode].failed=true;done(false)}
-    sheet.src=mode?'desk-night.webp':'desk-day.webp'
-    return ready
+      return true
+    })
+    return slot.ready
   }
   function layer(g,mode,index){
     const {sheet,base}=byMode[mode]
     g.clearRect(0,0,width,height)
     g.drawImage(base,0,0)
-    if(index)copy(g,sheet,assets[mode],index)
+    if(index)return copy(g,sheet,assets[mode],index)
   }
   let scratch=null
   function paint(){
@@ -68,7 +79,13 @@ function makeHDDesk(canvas) {
       canvas.hidden=true
       return
     }
-    if(light===0||light===1)layer(ctx,light,light?night:day)
+    if(light===0||light===1){
+      if(layer(ctx,light,light?night:day)===false){
+        painted=''
+        canvas.hidden=true
+        return
+      }
+    }
     else{
       if(!scratch){
         const tmp=document.createElement('canvas')
