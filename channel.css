@@ -5,7 +5,7 @@
  background:#020c09;box-shadow:inset 0 0 5px #001008;
  filter:brightness(calc(.88 + var(--night,0)*.39)) saturate(1.12);
 }
-.starting #channel,.playing #channel,#stage:has(#terminal:not([hidden])) #channel{visibility:hidden}
+#stage:has(#terminal:not([hidden])) #channel{visibility:hidden}
 
 #tvDock{
  position:absolute;left:59.635723%;top:38.765562%;width:640px;height:448px;

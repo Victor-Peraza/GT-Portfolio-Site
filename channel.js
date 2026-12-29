@@ -78,7 +78,7 @@ function setupChannel(canAnimate){
   }
   function mute(p){p.mute();p.setVolume(0)}
   function desired(){
-    return visible&&canAnimate()&&theatre.classList.contains('alive')&&!theatre.classList.contains('playing')&&
+    return visible&&canAnimate()&&theatre.classList.contains('alive')&&
       !theatre.classList.contains('cutaway')&&el('terminal').hidden
   }
   function sync(){

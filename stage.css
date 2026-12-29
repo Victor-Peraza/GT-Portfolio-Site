@@ -13,8 +13,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .screen{max-width:100%;width:max-content;flex:0 1 auto;min-height:0;overflow:visible;scrollbar-width:none;overscroll-behavior:contain;box-shadow:none}
 .screen::-webkit-scrollbar{display:none}
 .stage{position:relative;isolation:isolate;--width:min(92vw,calc((var(--h) - var(--bar) - var(--top) - var(--bottom)) * .442));width:var(--width);aspect-ratio:100/217;overflow:visible}
-.stage img,#intro,#hotspots{position:absolute;inset:0;width:100%;height:100%;display:block}
-.still,#intro{object-fit:fill;pointer-events:none;user-select:none}
+.stage img,#hotspots{position:absolute;inset:0;width:100%;height:100%;display:block}
+.still{object-fit:fill;pointer-events:none;user-select:none}
 #performance{
   pointer-events:none;position:absolute;
   left:18.56639248%;top:31.26691933%;width:51.70387779%;height:14.07688143%;object-fit:fill;
@@ -23,33 +23,27 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   mask-composite:intersect
 }
 
-.alive:not(.playing) #performance,.cutaway #performance{opacity:1}
+.alive #performance,.cutaway #performance{opacity:1}
 #night{pointer-events:none;opacity:var(--night,0);user-select:none}
 #buddy{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 #terminal{position:absolute;left:70.35%;top:42.4%;width:17.85%;height:21%;border-radius:6%;transform:rotate(1.6deg);box-shadow:0 0 18px #23ffae4d}
 #stage{transform-origin:49% 39%}
-
 
 #hotspots #power{left:30.2%;top:35.13%;width:17.15%;height:7.86%;border-radius:50%}
 #hotspots #power:hover{background:none;box-shadow:none}
 @media(hover:hover){#hotspots #power:hover{background:radial-gradient(ellipse,#fff7b422,transparent 70%)}}
 .cutaway #hotspots{pointer-events:none}
 
-
-.starting .still,.playing .still{visibility:hidden}
-.starting #hotspots,.playing #hotspots{visibility:hidden}
 .zoomed .screen{overflow:auto;width:100%;flex:1 1 auto;box-shadow:none}
 .zoomed .stage{--width:min(1600px,max(100vw,calc(var(--h) * .855)));margin:auto}
 #hotspots button{position:absolute;min-height:0;border-radius:16px;transition:box-shadow .16s}
 #hotspots button:focus-visible{box-shadow:inset 0 0 0 2px #ffe495,0 0 12px #ffa846a8;background:#fff2a90d}
 @media(hover:hover){#hotspots button:hover{box-shadow:inset 0 0 0 2px #ffe495,0 0 12px #ffa846a8;background:#fff2a90d}}
-.playing .again,#theatre:not(.playing) .skip,.zoomed .plus{display:none}
+.zoomed .plus{display:none}
 #sound[aria-pressed="true"]{color:var(--gold)}
 #sound[aria-pressed="true"] .silent,#sound[aria-pressed="false"] .audible,#activity.rest .pause,#activity:not(.rest) .resume{display:none}
 noscript p{padding:10px}noscript a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
-
 
 /* Match the portrait gate. The roll travels with the camera. */
 #surround{
@@ -64,8 +58,6 @@ noscript p{padding:10px}noscript a{color:inherit}
   background-position:center;background-repeat:no-repeat,repeat-x;
 }
 #surround .blue-roll{background-color:#052456}
-#surround .unpacked{opacity:0}
-.starting #surround .unpacked,.playing.unpacking #surround .unpacked{opacity:1}
 
 #surround .after-dark{background-color:#020a20;opacity:var(--night,0)}
 #surround .paint-grain{
@@ -75,31 +67,28 @@ noscript p{padding:10px}noscript a{color:inherit}
 
 }
 
-
 #theatre:not(.alive) #buddy{visibility:hidden}
 
-.pending-set :is(#plates,#performance,#channel,#hotspots,#tvDock),
-.starting #performance{visibility:hidden}
-.pending-set #theatre:not(.playing) #surround .unpacked{opacity:1}
+.pending-set :is(#plates,#performance,#channel,#hotspots,#tvDock){visibility:hidden}
 #theatre.unavailable #notice{position:absolute;clip-path:none;width:auto;height:auto;max-width:90%;white-space:normal;text-align:center}
 
 /* Keep the high-resolution set around the active shot. */
 #theatre:not(.cutaway) #performance{visibility:hidden}
 #theatre.cutaway #performance{mask-image:linear-gradient(to right,transparent,black 8% 90%,transparent),linear-gradient(to bottom,transparent,black 12% 81%,transparent 88%)}
 #buddy,#remains,#nap{pointer-events:none;user-select:none;visibility:hidden}
-#theatre.alive:not(.playing):not(.cutaway) #buddy{visibility:visible}
+#theatre.alive:not(.cutaway) #buddy{visibility:visible}
 #buddy{
   mask-image:linear-gradient(to right,transparent 15%,black 21% 69%,transparent 76%),linear-gradient(to bottom,transparent 28%,black 32% 50%,transparent 53%);
   mask-composite:intersect;
 }
 #remains,#remains::after{position:absolute;inset:0;background:url(dayfly.png) center/100% 100% no-repeat}
 #remains::after{content:"";background-image:url(nightfly.png);opacity:var(--night,0)}
-#theatre.fallen:not(.playing) #remains,.cutaway #nap{visibility:visible}
+#theatre.fallen #remains,.cutaway #nap{visibility:visible}
 
 #theatre:is(.story,.cutaway) :is(#channel,#tvDock){visibility:hidden!important}
 
 #rays{position:absolute;inset:0;pointer-events:none;z-index:2}
-.playing #rays,.cutaway #rays{display:none}
+.cutaway #rays{display:none}
 
 /* Do not let the rectangular MP4 background cover the silhouette. */
 #theatre[data-scene="fly"] #buddy,
@@ -111,7 +100,7 @@ noscript p{padding:10px}noscript a{color:inherit}
 #theatre[data-scene="idle"] #buddy{mask-position:0 0!important}
 #theatre.sweeping #buddy{opacity:0}
 #outrider{position:absolute;pointer-events:none;user-select:none}
-#theatre:is(.playing,.cutaway,:not(.alive)) #outrider{display:none}
+#theatre:is(.cutaway,:not(.alive)) #outrider{display:none}
 #rays{z-index:auto}
 #hotspots{z-index:1}
 /* Include the full 60-unit overscan in the scrollable area at both zoom stops. */
@@ -144,12 +133,11 @@ noscript p{padding:10px}noscript a{color:inherit}
 .zoomed #rail{inset:calc(50% + (var(--top) - var(--bottom)) / 2) auto auto 50%;width:var(--width);aspect-ratio:100/217;transform:translate(-50%,-50%)}
 
 /* Continue the actual top and bottom roll colours on tall displays. */
-#surround .blue-roll,#surround .unpacked,#surround .after-dark{
+#surround .blue-roll,#surround .after-dark{
   background-size:var(--roll-width) var(--roll-height),2px var(--roll-height),100% 100%;
   background-repeat:no-repeat,repeat-x,no-repeat;
 }
 #surround .blue-roll{background-image:url('sweep.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#081838 50%)}
-#surround .unpacked{background-image:url('opening.webp'),url('sweep-edge.png'),linear-gradient(#021636 50%,#081838 50%)}
 #surround .after-dark{background-image:url('midnight.webp'),url('midnight-edge.png'),linear-gradient(#01020f 50%,#000514 50%)}
 
 .zoomed #hotspots button{scroll-margin:6px}
@@ -159,10 +147,10 @@ noscript p{padding:10px}noscript a{color:inherit}
 
 /* Crop in the 800 x 1736 camera, from (407,743) to (527,827). */
 #nap,#idleCat,#catVoice{position:absolute;left:50.875%;top:42.79953917%;width:15%;height:4.83870968%;pointer-events:none}
-#theatre:not(.alive) #catVoice,#theatre:is(.playing,.story,.cutaway) #catVoice{display:none}
+#theatre:not(.alive) #catVoice,#theatre:is(.story,.cutaway) #catVoice{display:none}
 
-#theatre:is(.playing,.story,:not(.alive)):not(.cutaway) #deskHD,
-#theatre:is(.playing,.story,.cutaway,:not(.alive)) #idleCat{display:none}
+#theatre:is(.story,:not(.alive)):not(.cutaway) #deskHD,
+#theatre:is(.story,.cutaway,:not(.alive)) #idleCat{display:none}
 #deskHD{pointer-events:none}
 /* Same 2400 x 5208 camera. Decode only the animated room during idle. */
 #theatre[data-scene="idle"] #buddy{
@@ -172,57 +160,14 @@ noscript p{padding:10px}noscript a{color:inherit}
 #theatre[data-scene="idle"] #buddy[src="04-Idle-Clock.mp4"],
 #theatre.detailed.alive[data-scene="idle"] #buddy{opacity:0}
 
-/* Finish the last held pose on the same surfaces used by the live room. */
-#theatre.playing.seat-ready #deskHD:not([hidden]),
-#theatre.playing.seat-ready #idleCat:not([hidden]){
-  display:block;opacity:var(--seat-opacity)
-}
-#theatre.playing.set-ready :is(#plates,.still){visibility:visible}
-#theatre.playing.set-ready #wings{display:none}
-
 #preparing,#retry{
   position:absolute;top:calc(12px + var(--top));left:50%;transform:translateX(-50%);
   padding:8px 14px;background:#061735e8;color:#ffeabd;z-index:3;border-radius:18px;
   font-size:14px;line-height:1.4;white-space:nowrap;pointer-events:none
 }
 #retry{pointer-events:auto;min-height:44px;cursor:pointer}
-#night:not([src]),#preparing[hidden],#retry[hidden],
-.static-set :is(#controls>:not(#list),#biscuit,#power,#intro,#wings,#plinth){display:none}
-
-
-
-/* Fade in the final still only over the settled street, above the opening
-   canvas. Leave the studio, sign posts, and train with the original take. */
-@supports (mask-image:linear-gradient(transparent,black)){
-  #theatre.playing.seat-ready:not(.set-ready) :is(#plates,#plates .still){visibility:visible}
-  /* Prepaint the existing street under its fully transparent mask. Keep
-     the image on its native grid on fractionally scaled screens. */
-  @supports (mask-image:linear-gradient(to bottom,transparent 49%,rgb(0 0 0 / 0) 51% 75%,transparent 88%)){
-    #theatre.playing:not(.set-ready) :is(#plates,#plates .still){visibility:visible}
-  }
-  #theatre.playing:not(.set-ready) #plates{
-    z-index:1;
-    mask-image:linear-gradient(to bottom,
-      transparent 49%,rgb(0 0 0 / var(--shop-reveal,0)) 51% 75%,
-      rgb(0 0 0 / var(--road-reveal,0)) 78% 82%,
-      rgb(0 0 0 / var(--bench-reveal,0)) 83% 87%,transparent 88%);
-  }
-  #theatre.playing:not(.set-ready) #plates .still{
-    pointer-events:none;
-  }
-  /* Fractional displays round isolated layers differently. Keep the native
-     compositor path there. On integer scales retain the undistorted still
-     while only its gradient changes, keeping the normal image filtering. */
-  @media (resolution:1dppx),(resolution:2dppx),(resolution:3dppx),(resolution:4dppx){
-    #theatre.playing:not(.set-ready) #stage #plates .still{
-      will-change:opacity;
-      background-image:linear-gradient(transparent,transparent);
-      left:var(--plate-x,-3.525264394829612%);top:var(--plate-y,-1.6242555495397943%);
-      width:var(--plate-w,107.05052878965923%);height:var(--plate-h,103.2485110990796%);
-    }
-  }
-}
-
+#night:not([src]),
+.static-set :is(#controls>:not(#list),#biscuit,#power){display:none}
 
 /* Keep the close-up pannable, with the first view spanning at least
    the left signs through the chair. Respect the landscape safe area. */
@@ -254,8 +199,6 @@ noscript p{padding:10px}noscript a{color:inherit}
     width:max(100vw,calc(118% + 2 * var(--side)))
   }
 }
-
-#theatre.playing #stage #plates img.still:not([hidden]){pointer-events:none;-webkit-user-drag:none}
 
 /* Warm the empty monitor matte during the initial load. */
 .pending-set #theatre:not(.cutaway) #performance:has(#terminal[hidden]){
@@ -303,15 +246,6 @@ noscript p{padding:10px}noscript a{color:inherit}
 #controls svg{width:18px;height:18px;flex:none}
 #controls :is(#activity,#closer)::after{content:attr(aria-label)}
 #controls #list::after{content:'Portfolio'}
-
-#soundStart{
-  position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
-  padding:13px 22px;gap:11px;border:1px solid #ffdc8d;border-radius:28px;
-  background:#ffcc70;color:#142443;box-shadow:0 4px 0 #b76c30,0 9px 24px #03163466;
-  font-size:16px;font-weight:700;white-space:nowrap
-}
-#soundStart:active{transform:translate(-50%,calc(-50% + 2px));box-shadow:0 2px 0 #b76c30}
-#soundStart:focus-visible{outline-color:white;outline-offset:6px}
 
 /* Portfolio dialog. The stage keeps its own navigation and playback controls. */
 #card{
@@ -482,4 +416,40 @@ noscript p{padding:10px}noscript a{color:inherit}
   #projects .learn{font-size:13px;padding:6px 2px 3px}
   #projects .foot{gap:4px}
   #projects .foot>span{font-size:11px}
+}
+
+/* Short landscape phones. Keep taps on the three clay blades in their
+   original rows. Fan the targets outward into the empty space to the left
+   so even Bio has a full 26px square without stealing either neighbour.
+   The blade centres and span use the 1702 x 3694 camera coordinates. */
+@media (orientation:landscape) and (max-height:600px) and (any-pointer:coarse) {
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button:where([data-detail]:not(:last-child)) {
+    --row-height:calc(var(--width) * 2.17 * 160 / 3694);
+    --touch-size:max(26px,var(--row-height));
+    --extra:calc((var(--touch-size) - var(--row-height)) / 2);
+    --offset:-.5;
+    left:calc(-4900% / 1702 - 26px)!important;
+    width:calc(38900% / 1702 + 26px)!important;
+    top:calc(128200% / 3694 + var(--touch-size) * var(--offset))!important;
+    height:var(--touch-size)!important;
+    pointer-events:none;
+  }
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button[data-detail="projects"] {--offset:-1.5}
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button[data-detail="contact"] {--offset:.5}
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button:where([data-detail]:not(:last-child))::before,
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button:where([data-detail]:not(:last-child))::after {
+    content:"";position:absolute;pointer-events:auto;
+  }
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button:where([data-detail]:not(:last-child))::before {
+    inset:0 auto 0 0;width:26px;
+  }
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button:where([data-detail]:not(:last-child))::after {
+    inset:var(--extra) 0 var(--extra) 26px;
+  }
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button[data-detail="projects"]::after {
+    top:0;bottom:calc(-1 * var(--extra));
+  }
+  #theatre:not(.zoomed):not(.cutaway) #hotspots button[data-detail="contact"]::after {
+    top:calc(-1 * var(--extra));bottom:0;
+  }
 }

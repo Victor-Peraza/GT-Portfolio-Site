@@ -1,10 +1,10 @@
-// The opening, idle, light switch and replay share the same decoded art.
+// Idle poses, the light switch and cat interactions share decoded art.
 // Only start two sheet transfers at once. A user action can promote a
 // pending request without starting a duplicate download.
 const stageArt=(()=>{
   const cache=new Map(), queue=[], pending=new Map()
   let busy=0, worker, sequence=0
-  const originals=new Map(), failures=new Map()
+  const failures=new Map()
   function stopWorker(){
     worker?.terminate()
     worker=null
@@ -66,10 +66,7 @@ const stageArt=(()=>{
     let url=name
     try{
       if(location.protocol!=='file:'&&window.createImageBitmap){
-        let blob=originals.get(name)
-        if(!blob)blob=await download(name,priority)
-        // Retain compressed intro sheets for replay after dropping their rasters.
-        if(name==='wings.webp'||name==='entrances.webp')originals.set(name,blob)
+        const blob=await download(name,priority)
         const bitmap=await decode(blob)
         if(bitmap)return bitmap
         url=URL.createObjectURL(blob)
@@ -83,14 +80,6 @@ const stageArt=(()=>{
     }finally{
       if(url!==name)URL.revokeObjectURL(url)
     }
-  }
-  function release(name){
-    const job=cache.get(name)
-    if(!job)return
-    // An intro can be cleared while another sheet is still transferring.
-    if(!job.image){job.discard=true;return}
-    cache.delete(name)
-    job.image.close?.()
   }
   // A frame callback may request the same missing sheet dozens of times
   // per second. Back off on errors and allow immediate recovery on reconnect.
@@ -107,17 +96,10 @@ const stageArt=(()=>{
       const priority=job.rank<2?'high':job.rank>3?'low':'auto'
       read(job.name,priority).then(image=>{
         failures.delete(job.name)
-        if(job.discard){
-          cache.delete(job.name)
-          job.finish(null)
-          image.close?.()
-          return
-        }
         job.image=image
         job.finish(image)
       },()=>{
         cache.delete(job.name)
-        originals.delete(job.name)
         const delay=Math.min(30000,(failures.get(job.name)?.delay||500)*2)
         failures.set(job.name,{delay,until:performance.now()+delay})
         job.finish(null)
@@ -134,8 +116,6 @@ const stageArt=(()=>{
       cache.set(name,job)
       queue.push(job)
     }else{
-      // A replay can reclaim an unfinished request.
-      job.discard=false
       job.rank=Math.min(job.rank,rank)
     }
     pump()
@@ -161,16 +141,9 @@ const stageArt=(()=>{
     const last=cat.then(()=>load(row('desk',3),6))
     return Promise.all([cat,desk,last])
   }
-  function rate(){
-    const files=performance.getEntriesByType('resource').filter(e=>
-      /\/(square|wings|entrances)\.webp$|\/curtain-up\.mp4$/.test(e.name)&&e.transferSize>0)
-    if(files.length<2)return 0
-    return files.reduce((n,e)=>n+e.transferSize,0)/
-      Math.max(1,Math.max(...files.map(e=>e.responseEnd))-Math.min(...files.map(e=>e.startTime)))
-  }
   function plateRate(){
-    const plate=performance.getEntriesByName(new URL('square.webp',location.href).href)[0]
+    const plate=performance.getEntriesByName(new URL('square.webp?v=8d8ed9d9edc4',location.href).href)[0]
     return plate?.transferSize/Math.max(1,plate?.duration)||0
   }
-  return {load,get,row,pair,ahead,rate,hold,plateRate,release,decode}
+  return {load,get,row,pair,ahead,hold,plateRate}
 })()

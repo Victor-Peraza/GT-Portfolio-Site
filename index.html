@@ -5,30 +5,29 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#071633">
   <meta name="description" content="Explore Victor Peraza’s Georgia Tech studio in stop-motion clay.">
-  <title>Tech Square · Victor Peraza</title>
-  <link rel="stylesheet" href="stage.css?v=afc79a0f46ba">
-  <link rel="stylesheet" href="silhouette.css">
-  <script>document.documentElement.classList.add("pending-set");if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('starting')</script>
+  <title>Georgia Tech Portfolio · Victor Peraza</title>
+  <link rel="stylesheet" href="stage.css?v=434cbd566ef1">
+  <link rel="stylesheet" href="silhouette.css?v=b2a3c0b102c7">
+  <script>document.documentElement.classList.add("pending-set")</script>
 
 
-  <script src="art.js?v=72724e0fc8c3" defer></script>
-  <script src="wings.js?v=c5e234519399" defer></script>
-  <link rel="stylesheet" href="channel.css">
-  <script src="channel.js?v=6202869216d1" defer></script>
+  <script src="art.js?v=d4830a04746f" defer></script>
+  <link rel="stylesheet" href="channel.css?v=addc7b8a1b95">
+  <link rel="stylesheet" href="house.css?v=f945f76c6d93">
+  <script src="channel.js?v=74a74d74e460" defer></script>
   <script src="desk-hd.js?v=3d55d38dc649" defer></script>
-  <script src="stage.js?v=2b5b45ff7bc2" defer></script>
+  <script src="house.js?v=23f72c20c623" defer></script>
+  <script src="stage.js?v=a58c7ec0d83a" defer></script>
 </head>
 <body>
-  <main aria-label="Victor Peraza’s Tech Square portfolio" id="theatre">
+  <main aria-label="Victor Peraza’s Georgia Tech portfolio" id="theatre">
     <div class="screen" id="screen">
       <div class="stage" id="stage">
         <div id="surround" aria-hidden="true">
-          <div class="blue-roll"></div><div class="unpacked"></div>
+          <div class="blue-roll"></div>
           <div class="after-dark"></div><div class="paint-grain"></div>
         </div>
-        <div id="plinth" aria-hidden="true"></div>
-        <div id="plates"><img class="still" decoding="async" src="square.webp" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" data-src="night.webp" alt="" fetchpriority="low"></div>
-        <video id="intro" playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+        <div id="plates"><img class="still" fetchpriority="high" decoding="async" src="square.webp?v=8d8ed9d9edc4" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" data-src="night.webp?v=4072b50e9cfe" alt="" fetchpriority="low"><div id="signGate" aria-hidden="true"><canvas id="signCue" data-pose="0" width="602" height="776" hidden></canvas></div></div>
         <video id="buddy" playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
         <div id="runway" aria-hidden="true"><div id="rail"><canvas id="rays" aria-hidden="true" hidden></canvas><canvas id="outrider" aria-hidden="true" hidden></canvas></div></div>
         <div id="remains" aria-hidden="true"></div>
@@ -55,10 +54,6 @@
     </div>
     <div id="preparing" role="status" hidden>Setting the stage…</div>
     <button id="retry" type="button" hidden>Retry animation</button>
-    <button id="soundStart" type="button" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9q3 3 0 6M19 5q7 7 0 14" stroke-linecap="round"/></svg>
-      <span>Start with sound</span>
-    </button>
     <details id="options">
       <summary aria-label="Playback and portfolio controls" title="Playback and portfolio controls">
         <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none">
@@ -66,11 +61,6 @@
         </svg>
       </summary>
     <div id="controls">
-      <button type="button" id="transport" aria-controls="intro">
-        <svg class="again" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4.2 11a8 8 0 1 1 1.9 6"/></svg>
-        <span>Replay intro</span>
-        <svg class="skip" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg>
-      </button>
       <button type="button" id="sound" aria-pressed="true" aria-label="Mute sounds" title="Mute sounds">
         <span class="sound-label">Mute sounds</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="silent" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 9q3 3 0 6M19 5q7 7 0 14"/></svg>
@@ -167,7 +157,6 @@
       const main=document.getElementById('theatre')
       const retry=document.getElementById('retry')
       const loading=document.getElementById('preparing')
-      const transport=document.getElementById('transport')
       const options=document.getElementById('options')
       function dismissOutside(event){
         if(options.open&&!options.contains(event.target))options.open=false
@@ -203,24 +192,13 @@
       closer.addEventListener('click',()=>{
         if(main.dataset.player)return
         const zoom=main.dataset.inspect!=='true'
-        main.dataset.skip='true'
         main.dataset.inspect=String(zoom)
         closer.setAttribute('aria-pressed',String(zoom))
         closer.setAttribute('aria-label',zoom?'Show the whole set':'Look closer')
         loading.textContent='Loading the studio…'
       })
-      if(document.documentElement.classList.contains('starting')){
-        loading.hidden=false
-        transport.querySelector('span').textContent='Skip intro'
-        transport.addEventListener('click',()=>{
-          if(!main.hasAttribute('data-player')){
-            main.dataset.skip='true'
-            loading.textContent='Loading the studio…'
-          }
-        })
-      }
       // The reference camera is 1702 by 3694. Extra room around the sign edges makes the touch targets easier to hit.
-      const boxes = [[4,1030,344,146],[4,1177,344,127],[4,1306,344,153],[574,2245,567,177]]
+      const boxes = [[-49,1043,389,159],[-49,1202,389,160],[-49,1362,389,160],[574,2245,567,177]]
       document.querySelectorAll('[data-detail]').forEach((button,i)=>{
         const [x,y,w,h] = boxes[i]
         Object.assign(button.style,{left:100*x/1702+'%',top:100*y/3694+'%',width:100*w/1702+'%',height:100*h/3694+'%'})
@@ -230,8 +208,6 @@
       // The portfolio remains usable if the animation scripts fail.
       window.addEventListener('DOMContentLoaded',()=>{
         if(main.hasAttribute('data-player'))return
-        document.documentElement.classList.remove('starting')
-        main.classList.remove('playing','unpacking')
         main.classList.add('static-set')
         const links=document.getElementById('hotspots')
         const base=document.querySelector('#plates .still')
@@ -246,8 +222,8 @@
           notice.textContent='Animation unavailable. The portfolio menu is ready.'
         }
         function failed(){
-          if(base.getAttribute('src')!=='finish.webp'){
-            base.src='finish.webp'
+          if(base.getAttribute('src')!=='finish.webp?v=72f2c828544f'){
+            base.src='finish.webp?v=72f2c828544f'
             return
           }
           main.classList.add('unavailable')
@@ -257,7 +233,7 @@
         base.addEventListener('error',failed)
         if(base.complete)base.naturalWidth?ready():failed()
         window.addEventListener('online',()=>{
-          if(base.complete&&!base.naturalWidth)base.src='square.webp'
+          if(base.complete&&!base.naturalWidth)base.src='square.webp?v=8d8ed9d9edc4'
         })
       })
       const titles={bio:'I’m Victor',contact:'Get in touch',projects:'Projects'}
@@ -432,6 +408,14 @@
       route()
     })()
   </script>
+  <section hidden id="proscenium" aria-label="Georgia Tech Portfolio entrance">
+ <div id="houseFade"></div>
+ <div aria-hidden="true" class="panel wing left"><picture><source media="(orientation:portrait)" srcset="phoneCurtain.webp"><img alt="" src="deskCurtain.webp"></picture></div><div aria-hidden="true" class="panel wing right"><picture><source media="(orientation:portrait)" srcset="phoneCurtain.webp"><img alt="" src="deskCurtain.webp"></picture></div><div aria-hidden="true" class="swag"><picture><source media="(orientation:portrait)" srcset="phoneTop.webp"><img alt="" src="deskTop.webp"></picture></div><div id="marquee">
+  <div class="credit">Victor Peraza</div>
+  <h1>Georgia Tech <span>Portfolio</span></h1>
+  <button id="part" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h8c0 5-1 8-5 10l3 8H2v-7h2v-2H2zm20 0h-8c0 5 1 8 5 10l-3 8h6v-7h-2v-2h2zM1 1h22v2H1z"/></svg>Open curtains</button>
+ </div>
+</section>
   <noscript><style>#options,#hotspots{display:none}</style><p>Victor Peraza · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
 </body>
 </html>
