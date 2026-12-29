@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#071633">
   <meta name="description" content="Explore Victor Peraza’s Georgia Tech studio in stop-motion clay.">
   <title>Tech Square · Victor Peraza</title>
-  <link rel="stylesheet" href="stage.css?v=9f4902fd3ef7">
+  <link rel="stylesheet" href="stage.css?v=32d4daf07fa1">
   <link rel="stylesheet" href="silhouette.css">
   <script>document.documentElement.classList.add("pending-set");if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('starting')</script>
 
@@ -88,23 +88,77 @@
     </details>
     <p id="notice" class="sr" role="status"></p>
   </main>
-  <dialog id="card" aria-labelledby="heading">
-    <div class="top">
-      <span class="label">Tech Square</span>
-      <button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
-    </div>
-    <h1 id="heading" aria-live="polite"></h1>
-    <section id="bio"><p>I’m Victor. My ambition is to work at the frontier of AI and turn breakthroughs into better lives for people around the world.</p></section>
-    <section id="projects"><p>My first projects will appear here.</p></section>
-    <section id="contact">
-      <a href="mailto:victorperaza918@gmail.com">victorperaza918@gmail.com</a>
-      <a href="https://github.com/Victor-Peraza" rel="noopener" target="_blank">GitHub ↗</a>
-      <a href="https://www.linkedin.com/in/vperaza/" rel="noopener" target="_blank">LinkedIn ↗</a>
-    </section>
-    <nav aria-label="Portfolio links">
-      <button data-open="projects">Projects</button><button data-open="bio">Bio</button>
-      <button data-open="contact">Contact</button>
+  <dialog id="card" aria-label="Projects">
+    <nav aria-label="Portfolio">
+      <button data-open="projects"><span>Projects</span></button>
+      <button data-open="bio"><span>Bio</span></button>
+      <button data-open="contact"><span>Contact</span></button>
     </nav>
+    <div class="paper">
+      <header class="hd">
+        <h1 id="heading">Projects<small class="count" aria-live="polite">1</small></h1>
+        <button class="pick" aria-expanded="false" aria-controls="choices">
+          Classes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div role="group" aria-label="Classes" id="choices" hidden>
+              <button class="choice" data-class="all" aria-pressed="true"><span>All projects</span></button>
+              <button class="choice" data-class="CS 6601" aria-pressed="false"><span>Artificial Intelligence</span><small>CS 6601</small></button>
+              <button class="choice" data-class="CS 8803 O27" aria-pressed="false"><span>Computer Graphics in the AI Era</span><small>CS 8803 O27</small></button>
+              <button class="choice" data-class="CS 6476" aria-pressed="false"><span>Computer Vision</span><small>CS 6476</small></button>
+              <button class="choice" data-class="CS 7643" aria-pressed="false"><span>Deep Learning</span><small>CS 7643</small></button>
+              <button class="choice" data-class="CS 6795" aria-pressed="false"><span>Introduction to Cognitive Science</span><small>CS 6795</small></button>
+              <button class="choice" data-class="CS 7641" aria-pressed="false"><span>Machine Learning</span><small>CS 7641</small></button>
+              <button class="choice" data-class="CS 7650" aria-pressed="false"><span>Natural Language</span><small>CS 7650</small></button>
+              <button class="choice" data-class="CS 7642" aria-pressed="false"><span>Reinforcement Learning</span><small>CS 7642</small></button>
+              <button class="choice" data-class="CS 7638" aria-pressed="false"><span>Robotics: AI Techniques</span><small>CS 7638</small></button>
+              <button class="choice" data-class="CS 6300" aria-pressed="false"><span>Software Development Process</span><small>CS 6300</small></button>
+              <button class="choice" data-class="personal" aria-pressed="false"><span>Personal projects</span></button>
+        </div>
+        <button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+      </header>
+      <section id="projects" aria-labelledby="heading">
+        <div class="class-heading" role="status" hidden><strong></strong><small></small></div>
+        <div class="scroll">
+          <div class="tiles">
+            <article class="tile" data-course="personal">
+              <figure class="clip">
+                <img alt="Tech Square clay studio animation" data-still="tech-square.png" data-motion="tech-square.gif">
+                <button class="play-preview" aria-label="Play Tech Square preview">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5V19L18 12Z"/></svg>
+                </button>
+              </figure>
+              <button class="learn" aria-expanded="false" aria-controls="square-details">
+                <span>Tech Square<small>Personal</small></span><i aria-hidden="true">+</i>
+              </button>
+              <div class="tile-info" id="square-details" hidden>
+                <div class="byline">Personal project</div>
+                <div class="facts">
+                  <p><b>Objective</b> Make a miniature Atlanta portfolio.</p>
+                  <p><b>Result</b> Visitors can explore the set and switch to night.</p>
+                </div>
+                <div class="foot">
+                  <span aria-label="Tech stack">Blender · JavaScript · HTML</span>
+                  <a class="repo" href="https://github.com/Victor-Peraza/GT-Portfolio-Site" target="_blank" rel="noopener" aria-label="Tech Square on GitHub">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6H18V18"/></svg></a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="empty-course" hidden>
+            <p role="status">No projects to show for this class yet.</p>
+            <button>View all projects</button>
+          </div>
+        </div>
+      </section>
+      <section id="bio" class="other" hidden>
+        <h2>I’m Victor</h2>
+        <p>I’m Victor. My ambition is to work at the frontier of AI and turn breakthroughs into better lives for people around the world.</p>
+      </section>
+      <section id="contact" class="other" hidden>
+        <h2>Get in touch</h2>
+        <a href="https://github.com/Victor-Peraza" rel="noopener" target="_blank">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/vperaza/" rel="noopener" target="_blank">LinkedIn ↗</a>
+      </section>
+    </div>
   </dialog>
   <script>
     // The navigation must also work while the deferred animation files load.
@@ -212,29 +266,172 @@
         if(e.target.matches('.zoomed button:focus-visible'))
           e.target.scrollIntoView({block:'nearest',inline:'nearest'})
       })
+      const find=selector=>card.querySelector(selector)
+      const tabs=[...card.querySelectorAll('[data-open]')]
+      const close=find('#close'), pick=find('.pick'), choices=find('#choices')
+      const course=find('.class-heading'), scroller=find('.scroll')
+      const tiles=[...card.querySelectorAll('.tile')]
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+      let selected=choices.querySelector('[aria-pressed=true]')
+      let section=null
+
+      // Load gallery media only on demand. Swap the GIF for its original still when paused.
+      function updatePreviews(){
+        const show=card.open&&section==='projects'&&!document.hidden
+        tiles.forEach(tile=>{
+          const img=tile.querySelector('img')
+          if(!show&&!img.hasAttribute('src'))return
+          const play=tile.querySelector('.play-preview')
+          const motion=show&&!tile.hidden&&choices.hidden&&
+            (play.dataset.state?play.dataset.state==='play':!reduced.matches)
+          const src=motion?img.dataset.motion:img.dataset.still
+          if(img.getAttribute('src')!==src)img.src=src
+          const title=tile.querySelector('.learn span').firstChild.textContent
+          play.setAttribute('aria-label',(motion?'Pause ':'Play ')+title+' preview')
+          play.querySelector('path').setAttribute('d',motion?'M8 5V19M16 5V19':'M7 5V19L18 12Z')
+        })
+      }
+      document.addEventListener('visibilitychange',updatePreviews)
+      reduced.addEventListener('change',()=>{
+        tiles.forEach(tile=>delete tile.querySelector('.play-preview').dataset.state)
+        updatePreviews()
+      })
+      function expand(tile,open){
+        tile.classList.toggle('big',open)
+        const toggle=tile.querySelector('.learn')
+        toggle.setAttribute('aria-expanded',String(open))
+        toggle.querySelector('i').textContent=open?'−':'+'
+        tile.querySelector('.tile-info').hidden=!open
+      }
+      tiles.forEach(tile=>{
+        const toggle=tile.querySelector('.learn')
+        const play=tile.querySelector('.play-preview')
+        play.addEventListener('click',()=>{
+          const img=tile.querySelector('img')
+          play.dataset.state=img.getAttribute('src')===img.dataset.motion?'pause':'play'
+          updatePreviews()
+        })
+        tile.addEventListener('click',event=>{
+          if(event.target.closest('a,.play-preview'))return
+          const selection=window.getSelection()
+          if(!event.target.closest('.learn')&&selection&&!selection.isCollapsed&&selection.containsNode(tile,true))return
+          const opening=!tile.classList.contains('big')
+          tiles.forEach(other=>expand(other,other===tile&&opening))
+          toggle.focus({preventScroll:true})
+          scroller.scrollTop+=tile.getBoundingClientRect().top-scroller.getBoundingClientRect().top-12
+        })
+      })
+
+      function showChoices(open,focus=false){
+        choices.hidden=!open
+        pick.setAttribute('aria-expanded',String(open))
+        card.classList.toggle('picking',open)
+        scroller.inert=open
+        if(open){
+          selected.focus({preventScroll:true})
+          choices.scrollTop=0
+          if(selected.getBoundingClientRect().bottom>choices.getBoundingClientRect().bottom)
+            selected.scrollIntoView({block:'nearest'})
+        }else if(focus)pick.focus({preventScroll:true})
+        updatePreviews()
+      }
+      function choose(button){
+        selected.setAttribute('aria-pressed','false')
+        selected=button
+        selected.setAttribute('aria-pressed','true')
+        const code=button.dataset.class, label=button.querySelector('span').textContent
+        pick.setAttribute('aria-label','Classes. Showing '+label)
+        pick.classList.toggle('active',code!=='all')
+        course.hidden=code==='all'
+        course.querySelector('strong').textContent=label
+        course.querySelector('small').hidden=!button.querySelector('small')
+        course.querySelector('small').textContent=button.querySelector('small')?.textContent||''
+        tiles.forEach(tile=>{
+          tile.hidden=code!=='all'&&tile.dataset.course!==code
+          expand(tile,false)
+        })
+        const count=tiles.filter(tile=>!tile.hidden).length
+        find('.count').textContent=count
+        find('.empty-course').hidden=count>0
+        scroller.scrollTop=0
+        showChoices(false,true)
+      }
+      pick.addEventListener('click',()=>showChoices(choices.hidden,true))
+      find('.empty-course button').addEventListener('click',()=>choose(choices.firstElementChild))
+      choices.addEventListener('click',e=>{
+        const button=e.target.closest('.choice')
+        if(button)choose(button)
+      })
+      choices.addEventListener('keydown',e=>{
+        const buttons=[...choices.children], n=buttons.length, i=buttons.indexOf(e.target)
+        const next={Home:0,End:n-1,ArrowDown:(i+1)%n,ArrowUp:(i+n-1)%n}[e.key]
+        if(next===undefined)return
+        e.preventDefault()
+        buttons[next].focus()
+      })
+      for(const type of ['pointerdown','focusin'])card.addEventListener(type,e=>{
+        if(!choices.hidden&&!e.target.closest('#choices,.pick'))showChoices(false)
+      })
+
+      function route(){
+        const which=location.hash.slice(1)
+        if(!tabs.some(tab=>tab.dataset.open===which)){
+          if(card.open)card.close()
+          return
+        }
+        const opening=!card.open
+        if(opening)window.dispatchEvent(new Event('techsquare:menu'))
+        section=which
+        if(!choices.hidden)showChoices(false)
+        card.classList.toggle('projects',which==='projects')
+        card.setAttribute('aria-label',titles[which])
+        tabs.forEach(tab=>{
+          const active=tab.dataset.open===which
+          document.getElementById(tab.dataset.open).hidden=!active
+          if(active)tab.setAttribute('aria-current','page')
+          else tab.removeAttribute('aria-current')
+        })
+        if(opening){
+          card.showModal()
+          close.focus({preventScroll:true})
+        }
+        updatePreviews()
+      }
       function openPage(which){
-        if(!card.open)window.dispatchEvent(new Event('techsquare:menu'))
-        document.getElementById('heading').textContent=titles[which]
-        card.querySelectorAll('section').forEach(s=>s.hidden=s.id!==which)
-        card.querySelectorAll('[data-open]').forEach(b=>b.hidden=b.dataset.open===which)
-        if(!card.open)card.showModal()
-        card.scrollTop=0
-        document.getElementById('close').focus({preventScroll:true})
+        if(card.open)history.replaceState(history.state,'','#'+which)
+        else history.pushState({fromSet:true},'','#'+which)
+        route()
+      }
+      function exit(){
+        if(history.state?.fromSet)history.back()
+        else{
+          history.replaceState(null,'',location.pathname+location.search)
+          route()
+        }
       }
       document.getElementById('list').addEventListener('click',()=>{
-        // Native dialog dismissal restores focus to this visible control.
         options.querySelector('summary').focus({preventScroll:true})
         openPage('bio')
       })
-      document.getElementById('close').addEventListener('click',()=>card.close())
       document.querySelectorAll('[data-detail],[data-open]').forEach(b=>
         b.addEventListener('click',()=>openPage(b.dataset.detail||b.dataset.open)))
+      close.addEventListener('click',exit)
+      card.addEventListener('cancel',e=>{
+        e.preventDefault()
+        if(!choices.hidden)showChoices(false,true)
+        else exit()
+      })
       card.addEventListener('click',e=>{
         const r=card.getBoundingClientRect()
-        if(e.target===card&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))card.close()
+        if(e.target===card&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))exit()
       })
+      card.addEventListener('close',()=>{
+        if(!card.open)showChoices(false)
+      })
+      window.addEventListener('hashchange',route)
+      route()
     })()
   </script>
-  <noscript><style>#options,#hotspots{display:none}</style><p>Victor Peraza · <a href="mailto:victorperaza918@gmail.com">Email</a> · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
+  <noscript><style>#options,#hotspots{display:none}</style><p>Victor Peraza · <a href="https://github.com/Victor-Peraza">GitHub</a> · <a href="https://www.linkedin.com/in/vperaza/">LinkedIn</a></p></noscript>
 </body>
 </html>
