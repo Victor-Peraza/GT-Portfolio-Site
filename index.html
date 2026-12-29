@@ -346,6 +346,8 @@
         buttons[next].focus()
       })
       for(const type of ['pointerdown','focusin'])card.addEventListener(type,e=>{
+        // WebKit briefly focuses the dialog between a touch on a choice and its click.
+        if(type==='focusin'&&e.target===card)return
         if(!choices.hidden&&!e.target.closest('#choices,.pick'))showChoices(false)
       })
 
