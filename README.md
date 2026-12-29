@@ -1,6 +1,6 @@
 # Georgia Tech Portfolio
 
-[Visit Victor Peraza’s portfolio](https://victor-peraza.github.io/GT-Portfolio-Site/)
+[Visit Victor Peraza’s portfolio](https://victor-peraza.github.io/georgia-tech/)
 
 The Tech Square scene combines Blender animation with browser playback. Open the curtains, then use the clay street signs to explore Projects, Bio, and Contact. Select the robot to change the lighting.
 
