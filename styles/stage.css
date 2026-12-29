@@ -33,7 +33,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #hotspots #power:hover{background:none;box-shadow:none}
 @media(hover:hover){#hotspots #power:hover{background:radial-gradient(ellipse,#fff7b422,transparent 70%)}}
 .cutaway #hotspots{pointer-events:none}
-.cutaway #hotspots #power{pointer-events:auto}
+#hotspots #power[aria-busy="true"]{pointer-events:none}
 
 .zoomed .screen{overflow:auto;width:100%;flex:1 1 auto;box-shadow:none}
 .zoomed .stage{--width:min(1600px,max(100vw,calc(var(--h) * .855)));margin:auto}

@@ -1479,7 +1479,6 @@ new ResizeObserver(fitApproach).observe(picture)
     if(audible&&sceneReady&&active&&!switching&&!detail.open&&!entryPending&&!runIn&&buddy.paused&&buddy.hasAttribute('src'))startTake(generation)
   })
   activity.addEventListener('click',()=>{
-    queuedSwitch=false
     if(switching)endSwitch(true)
     active=!active
     updateButtons()
@@ -1676,18 +1675,12 @@ new ResizeObserver(fitApproach).observe(picture)
       picture.style.transform=''
     }
   }
-  let insertWait=0, queuedSwitch=false, lastSwitchTap=-Infinity
-  function drainSwitch(){
-    if(!queuedSwitch||switching||insertWait||suspended||document.hidden)return
-    queuedSwitch=false
-    if(!detail.open)changeLight()
-  }
+  let insertWait=0
   function closeInsert(){
     clearTimeout(insertWait);insertWait=0
     stage.classList.remove('cutaway');releaseRoom()
     power.removeAttribute('aria-busy')
-    // Let the current seek and reveal finish before the next zoom.
-    if(queuedSwitch)requestAnimationFrame(drainSwitch)
+    power.removeAttribute('aria-disabled')
     terminal.hidden=true
     updateCat()
   }
@@ -1700,7 +1693,6 @@ new ResizeObserver(fitApproach).observe(picture)
     stopKeys()
     clearPush()
     picture.style.transform=''
-    if(!commit||!lightingReady)queuedSwitch=false
     switching=false
     stageArt.hold(false)
     const before=dark, at=queuedTime||buddy.currentTime
@@ -1787,7 +1779,7 @@ new ResizeObserver(fitApproach).observe(picture)
     return Promise.all(ready).then(images=>images.every(Boolean))
   }
   function changeLight(){
-    if(!sceneReady||switching||insertWait||detail.open||document.hidden)return
+    if(!sceneReady||suspended||switching||insertWait||detail.open||document.hidden)return
     const quick=!active||motion.matches||(dark&&nightPlate.complete&&!nightPlate.naturalWidth)
     // Interrupt any reel at its current media time. The breaker is a
     // separate insert. endSwitch seeks the opposite lighting take back
@@ -1801,6 +1793,7 @@ new ResizeObserver(fitApproach).observe(picture)
     dropReel()
     stageArt.hold(true)
     power.setAttribute('aria-busy','true')
+    power.setAttribute('aria-disabled','true')
     stopDesk()
     // While holding this exposure, stop buffering the outgoing take ahead
     // of the requested lighting. Keep its source, time and decoded frame.
@@ -2015,16 +2008,10 @@ new ResizeObserver(fitApproach).observe(picture)
       }
     }).catch(failed)
   }
-  power.addEventListener('click',()=>{
-    if(!sceneReady||detail.open||suspended||document.hidden||queuedSwitch)return
-    // Ignore the second edge of a double tap. One later tap requests
-    // a return, even while the replacement video is still seeking.
-    const now=performance.now()
-    if(switching||insertWait){
-      if(now-lastSwitchTap>320)queuedSwitch=true
-    }else changeLight()
-    lastSwitchTap=now
+  power.addEventListener('keydown',event=>{
+    if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault()
   })
+  power.addEventListener('click',changeLight)
   // Direct links let both lighting modes be reviewed at the same scale.
   const signs=new URLSearchParams(location.search).get('signs')
   const previewSigns=signs==='night'||signs==='spotlight'||signs==='neon'
@@ -2115,11 +2102,10 @@ new ResizeObserver(fitApproach).observe(picture)
     else {fitDayPlate();refreshSignScale()}
   })
   window.addEventListener('techsquare:menu',()=>{
-    queuedSwitch=false
     if(switching)endSwitch(true)
     stopDesk()
   })
-  el('closer').addEventListener('click',()=>{queuedSwitch=false;if(switching){endSwitch(true);settle()}setZoom(!zoom)})
+  el('closer').addEventListener('click',()=>{if(switching){endSwitch(true);settle()}setZoom(!zoom)})
   detail.addEventListener('close',settle)
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!detail.open){if(zoom)setZoom(false)}
@@ -2140,7 +2126,6 @@ new ResizeObserver(fitApproach).observe(picture)
   function resumeStage(){
     if(document.hidden||!suspended)return
     suspended=false
-    if(queuedSwitch)requestAnimationFrame(drainSwitch)
     if(switching){resumeSwitch?.();return}
     if(!entered||!active||detail.open)return
     // Repaint even when the returned media time is still on the same pose.
@@ -2159,7 +2144,7 @@ new ResizeObserver(fitApproach).observe(picture)
   document.addEventListener('resume',resumeStage)
   window.addEventListener('pagehide',suspendStage)
   window.addEventListener('pageshow',resumeStage)
-  motion.addEventListener('change',()=>{if(motion.matches){queuedSwitch=false;restSigns();if(switching)endSwitch(true);active=false;stopDesk();updateButtons()}})
+  motion.addEventListener('change',()=>{if(motion.matches){restSigns();if(switching)endSwitch(true);active=false;stopDesk();updateButtons()}})
   window.addEventListener('techsquare:prime',()=>{
     // Keep user activation on the native player. The idle clock starts
     // separately when the curtains finish, including on a slow script load.
