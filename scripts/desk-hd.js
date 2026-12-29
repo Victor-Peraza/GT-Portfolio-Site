@@ -17,7 +17,7 @@ function makeHDDesk(canvas,refresh) {
   const nightRows=[]
   for(let top=0,early=0,late=0;top<2112;top+=16){
     const hot=top<736||top>=1936||[1200,1248,1376,1648,1696].includes(top)
-    nightRows.push({file:hot?null:'desk-night-1.webp',y:(hot?early++:late++)*16})
+    nightRows.push({file:hot?null:'assets/idle/desk-night-1.webp',y:(hot?early++:late++)*16})
   }
   // Each draw is self-contained, so seeks and video frame skips are safe.
   function copy(g,sheet,src,frame) {
@@ -59,7 +59,7 @@ function makeHDDesk(canvas,refresh) {
   function load(mode){
     if(byMode[mode]&&!byMode[mode].failed)return byMode[mode].ready
     const slot=byMode[mode]={}
-    slot.ready=stageArt.load(mode?'desk-night-0.webp':stageArt.row('desk',0),0).then(sheet=>{
+    slot.ready=stageArt.load(mode?'assets/idle/desk-night-0.webp':stageArt.row('desk',0),0).then(sheet=>{
       if(!sheet){slot.failed=true;return false}
       slot.sheet=sheet
       const base=document.createElement('canvas')

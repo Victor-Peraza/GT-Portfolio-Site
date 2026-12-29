@@ -63,7 +63,7 @@
       // Safari requires the very same element to be primed in the gesture.
       const media = document.getElementById('buddy')
       if (!media.hasAttribute('src') && media.canPlayType('audio/mp4; codecs="mp4a.40.2"')) {
-        media.src = '04-Idle-Clock.mp4'
+        media.src = 'assets/video/04-Idle-Clock.mp4'
         media.muted = false
         media.play().catch(() => {})
         media.pause()

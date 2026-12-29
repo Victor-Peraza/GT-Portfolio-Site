@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#071633">
   <meta name="description" content="Explore Victor Peraza’s Georgia Tech studio in stop-motion clay.">
   <title>Georgia Tech Portfolio · Victor Peraza</title>
-  <link rel="stylesheet" href="stage.css?v=434cbd566ef1">
-  <link rel="stylesheet" href="silhouette.css?v=b2a3c0b102c7">
+  <link rel="stylesheet" href="styles/stage.css?v=7a18a0b84736">
+  <link rel="stylesheet" href="styles/silhouette.css?v=b2a3c0b102c7">
   <script>document.documentElement.classList.add("pending-set")</script>
 
 
-  <script src="art.js?v=d4830a04746f" defer></script>
-  <link rel="stylesheet" href="channel.css?v=addc7b8a1b95">
-  <link rel="stylesheet" href="house.css?v=f945f76c6d93">
-  <script src="channel.js?v=74a74d74e460" defer></script>
-  <script src="desk-hd.js?v=3d55d38dc649" defer></script>
-  <script src="house.js?v=23f72c20c623" defer></script>
-  <script src="stage.js?v=a58c7ec0d83a" defer></script>
+  <script src="scripts/art.js?v=42ac05466479" defer></script>
+  <link rel="stylesheet" href="styles/channel.css?v=addc7b8a1b95">
+  <link rel="stylesheet" href="styles/house.css?v=f945f76c6d93">
+  <script src="scripts/channel.js?v=74a74d74e460" defer></script>
+  <script src="scripts/desk-hd.js?v=d42073c4711d" defer></script>
+  <script src="scripts/house.js?v=f12bbac30d44" defer></script>
+  <script src="scripts/stage.js?v=ac9ed5c4d676" defer></script>
 </head>
 <body>
   <main aria-label="Victor Peraza’s Georgia Tech portfolio" id="theatre">
@@ -27,7 +27,7 @@
           <div class="blue-roll"></div>
           <div class="after-dark"></div><div class="paint-grain"></div>
         </div>
-        <div id="plates"><img class="still" fetchpriority="high" decoding="async" src="square.webp?v=8d8ed9d9edc4" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" data-src="night.webp?v=4072b50e9cfe" alt="" fetchpriority="low"><div id="signGate" aria-hidden="true"><canvas id="signCue" data-pose="0" width="602" height="776" hidden></canvas></div></div>
+        <div id="plates"><img class="still" fetchpriority="high" decoding="async" src="assets/stage/square.webp?v=8d8ed9d9edc4" width="2570" height="5378" alt="Victor’s clay studio at Georgia Tech, above a café, bookshop, Stinger bus and MARTA train."><img id="night" data-src="assets/stage/night.webp?v=4072b50e9cfe" alt="" fetchpriority="low"><div id="signGate" aria-hidden="true"><canvas id="signCue" data-pose="0" width="602" height="776" hidden></canvas></div></div>
         <video id="buddy" playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
         <div id="runway" aria-hidden="true"><div id="rail"><canvas id="rays" aria-hidden="true" hidden></canvas><canvas id="outrider" aria-hidden="true" hidden></canvas></div></div>
         <div id="remains" aria-hidden="true"></div>
@@ -112,7 +112,7 @@
           <div class="tiles">
             <article class="tile" data-course="personal">
               <figure class="clip">
-                <img alt="Tech Square clay studio animation" data-still="tech-square.png" data-motion="tech-square.gif">
+                <img alt="Tech Square clay studio animation" data-still="assets/projects/tech-square.png" data-motion="assets/projects/tech-square.gif">
                 <button class="play-preview" aria-label="Play Tech Square preview">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5V19L18 12Z"/></svg>
                 </button>
@@ -222,8 +222,8 @@
           notice.textContent='Animation unavailable. The portfolio menu is ready.'
         }
         function failed(){
-          if(base.getAttribute('src')!=='finish.webp?v=72f2c828544f'){
-            base.src='finish.webp?v=72f2c828544f'
+          if(base.getAttribute('src')!=='assets/stage/finish.webp?v=72f2c828544f'){
+            base.src='assets/stage/finish.webp?v=72f2c828544f'
             return
           }
           main.classList.add('unavailable')
@@ -233,7 +233,7 @@
         base.addEventListener('error',failed)
         if(base.complete)base.naturalWidth?ready():failed()
         window.addEventListener('online',()=>{
-          if(base.complete&&!base.naturalWidth)base.src='square.webp?v=8d8ed9d9edc4'
+          if(base.complete&&!base.naturalWidth)base.src='assets/stage/square.webp?v=8d8ed9d9edc4'
         })
       })
       const titles={bio:'I’m Victor',contact:'Get in touch',projects:'Projects'}
@@ -410,7 +410,7 @@
   </script>
   <section hidden id="proscenium" aria-label="Georgia Tech Portfolio entrance">
  <div id="houseFade"></div>
- <div aria-hidden="true" class="panel wing left"><picture><source media="(orientation:portrait)" srcset="phoneCurtain.webp"><img alt="" src="deskCurtain.webp"></picture></div><div aria-hidden="true" class="panel wing right"><picture><source media="(orientation:portrait)" srcset="phoneCurtain.webp"><img alt="" src="deskCurtain.webp"></picture></div><div aria-hidden="true" class="swag"><picture><source media="(orientation:portrait)" srcset="phoneTop.webp"><img alt="" src="deskTop.webp"></picture></div><div id="marquee">
+ <div aria-hidden="true" class="panel wing left"><picture><source media="(orientation:portrait)" srcset="assets/curtain/phoneCurtain.webp"><img alt="" src="assets/curtain/deskCurtain.webp"></picture></div><div aria-hidden="true" class="panel wing right"><picture><source media="(orientation:portrait)" srcset="assets/curtain/phoneCurtain.webp"><img alt="" src="assets/curtain/deskCurtain.webp"></picture></div><div aria-hidden="true" class="swag"><picture><source media="(orientation:portrait)" srcset="assets/curtain/phoneTop.webp"><img alt="" src="assets/curtain/deskTop.webp"></picture></div><div id="marquee">
   <div class="credit">Victor Peraza</div>
   <h1>Georgia Tech <span>Portfolio</span></h1>
   <button id="part" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h8c0 5-1 8-5 10l3 8H2v-7h2v-2H2zm20 0h-8c0 5 1 8 5 10l-3 8h6v-7h-2v-2h2zM1 1h22v2H1z"/></svg>Open curtains</button>

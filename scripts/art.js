@@ -14,7 +14,7 @@ const stageArt=(()=>{
   function decode(blob){
     if(worker===undefined){
       try{
-        worker=new Worker('decode.js')
+        worker=new Worker('scripts/decode.js')
         worker.onmessage=({data:{id,bitmap}})=>{
           pending.get(id)?.(bitmap)
           pending.delete(id)
@@ -122,7 +122,7 @@ const stageArt=(()=>{
     return job.ready
   }
   const get=name=>cache.get(name)?.image
-  const row=(part,group)=>part+'-day-'+group+'.webp'
+  const row=(part,group)=>'assets/idle/'+part+'-day-'+group+'.webp'
   const order=['groom','desk']
   function pair(group,rank){
     return Promise.all(order.map(name=>load(row(name,group),rank)))
@@ -142,7 +142,7 @@ const stageArt=(()=>{
     return Promise.all([cat,desk,last])
   }
   function plateRate(){
-    const plate=performance.getEntriesByName(new URL('square.webp?v=8d8ed9d9edc4',location.href).href)[0]
+    const plate=performance.getEntriesByName(new URL('assets/stage/square.webp?v=8d8ed9d9edc4',location.href).href)[0]
     return plate?.transferSize/Math.max(1,plate?.duration)||0
   }
   return {load,get,row,pair,ahead,hold,plateRate}

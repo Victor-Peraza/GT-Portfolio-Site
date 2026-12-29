@@ -18,14 +18,14 @@
   function loadPlate(){
     if(sceneReady||plateTask)return
     const primary=picture.querySelector('.still')
-    if(primary.complete&&!primary.naturalWidth)primary.src='finish.webp?v=72f2c828544f'
+    if(primary.complete&&!primary.naturalWidth)primary.src='assets/stage/finish.webp?v=72f2c828544f'
     let delay, expedite
     const backup=new Promise((resolve,reject)=>{
       const start=()=>{
         const high=new Image()
         high.alt=primary.alt
         high.className='still'
-        high.src='finish.webp?v=72f2c828544f'
+        high.src='assets/stage/finish.webp?v=72f2c828544f'
         high.decode().then(()=>resolve(high),reject)
       }
       expedite=()=>{clearTimeout(delay);delay=0;start()}
@@ -85,12 +85,12 @@
   // Keep the native 30 fps chase and the 24 fps stop-motion takes on
   // their own media clocks, including the soundtrack for each take.
   const reels={
-    idle:['04-Idle-Groom.mp4','04-Night-Idle.mp4'],
-    fly:['02-Fly.mp4?v=99a3510cb112','02-Night-Fly.mp4?v=d2ae3f27a457'],
-    rescue:['03-UFO.mp4','03-Night-UFO.mp4']
+    idle:['assets/video/04-Idle-Groom.mp4','assets/video/04-Night-Idle.mp4'],
+    fly:['assets/video/02-Fly.mp4?v=99a3510cb112','assets/video/02-Night-Fly.mp4?v=d2ae3f27a457'],
+    rescue:['assets/video/03-UFO.mp4','assets/video/03-Night-UFO.mp4']
   }
   const napInk=el('nap').getContext('2d')
-  const mouths=['meow-day.webp','meow-night.webp']
+  const mouths=['assets/idle/meow-day.webp','assets/idle/meow-night.webp']
   function loadNight(){
     nightPlate.fetchPriority=switching?'high':'auto'
     if(!nightPlate.hasAttribute('src')||nightPlate.complete&&!nightPlate.naturalWidth)
@@ -99,11 +99,11 @@
   function primeSwitch(rank=1){
     if(!active||navigator.connection?.saveData||document.hidden||coldRows||rescueState==='pending')return
     loadNight()
-    stageArt.load('desk-night-0.webp',rank).then(sheet=>{if(sheet&&!switching)hdDesk.prepare(true)})
-    stageArt.load('nap-switch-0.webp',rank)
+    stageArt.load('assets/idle/desk-night-0.webp',rank).then(sheet=>{if(sheet&&!switching)hdDesk.prepare(true)})
+    stageArt.load('assets/idle/nap-switch-0.webp',rank)
     if(audible)warmKeys()
     if(dark){
-      stageArt.load('nap-switch-1.webp',rank)
+      stageArt.load('assets/idle/nap-switch-1.webp',rank)
       stageArt.load(stageArt.row('desk',0),rank).then(sheet=>{if(sheet&&!switching)hdDesk.prepare(false)})
     }
     if(kind==='idle'&&usingClock()){
@@ -118,7 +118,7 @@
   const sleepKeys={"on":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,18,18],"off":[18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,15,20,12,11,10,21,22,23,24,2,2,2,2,25,26,27,28,0]}
   function sleep(i,amount){
     const at=sleepKeys[dark?'off':'on'][i]
-    const nap=stageArt.get(at<19?'nap-switch-0.webp':'nap-switch-1.webp')
+    const nap=stageArt.get(at<19?'assets/idle/nap-switch-0.webp':'assets/idle/nap-switch-1.webp')
     if(!nap)return
     const tile=at<19?at:at-19, count=at<19?19:10
     napInk.clearRect(0,0,360,252)
@@ -135,7 +135,7 @@
 
   // The first 58 tiles are the sleeping transition. The remaining tiles
   // are the Blender reactions, in the same camera space as the idle reel.
-  const voices={"1":{"frames":[0,1,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,9,9,10,10,11,11,12,13,13,14,14,14,14,14,14,14,14,14,14,14,14],"url":"cat-1.wav"},"2":{"frames":[15,16,16,16,17,17,18,18,19,19,20,20,21,21,21,22,22,23,23,24,24,24,25,25,26,26,26,27,27,28,28,28,29,30,30,30,30,30,30,30,30,30,30,30],"url":"cat-2.wav"},"3":{"frames":[0,1,1,2,3,3,4,4,5,8,10,12,14,14,14,14,14,14,14,14,14,14,14,14],"url":"cat-3.wav"},"4":{"frames":[0,1,1,2,2,3,3,4,5,5,6,6,7,7,8,8,8,9,9,10,10,11,11,11,12,12,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14],"url":"cat-4.wav"},"6":{"frames":[0,1,1,1,2,2,3,3,4,4,5,5,6,6,7,8,8,9,9,10,12,12,14,14,14,14,14,14,14,14,14,14,14,14],"url":"cat-6.wav"}}
+  const voices={"1":{"frames":[0,1,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,9,9,10,10,11,11,12,13,13,14,14,14,14,14,14,14,14,14,14,14,14],"url":"assets/audio/cat-1.wav"},"2":{"frames":[15,16,16,16,17,17,18,18,19,19,20,20,21,21,21,22,22,23,23,24,24,24,25,25,26,26,26,27,27,28,28,28,29,30,30,30,30,30,30,30,30,30,30,30],"url":"assets/audio/cat-2.wav"},"3":{"frames":[0,1,1,2,3,3,4,4,5,8,10,12,14,14,14,14,14,14,14,14,14,14,14,14],"url":"assets/audio/cat-3.wav"},"4":{"frames":[0,1,1,2,2,3,3,4,5,5,6,6,7,7,8,8,8,9,9,10,10,11,11,11,12,12,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14],"url":"assets/audio/cat-4.wav"},"6":{"frames":[0,1,1,1,2,2,3,3,4,4,5,5,6,6,7,8,8,9,9,10,12,12,14,14,14,14,14,14,14,14,14,14,14,14],"url":"assets/audio/cat-6.wav"}}
   const face=el('catVoice'), ink=face.getContext('2d')
   const sounds=new Map()
   let lastDay=0, bag=[], voice=null, voiceTick=0
@@ -310,8 +310,8 @@
   // includes its light and receiver pass, held for the Blender exposure.
   const cue=el('signCue'), inkSigns=cue.getContext('2d',{willReadFrequently:true})
   const holds=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,14,3,3,4,5,5,6,6,7,8,8,9,10,10,11,11,12,12,12,13,13,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,14,3,3,4,5,5,6,6,7,8,8,9,10,10,11,11,12,12,12,13,13,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
-  const signFiles=['midtown-day.webp?v=6db8c2599798','midtown-night.webp?v=41c8c50d5f4e']
-  const crossingFiles=['rescue-day.webp?v=47a4d56e207e','rescue-night.webp?v=785adabf5abf']
+  const signFiles=['assets/signs/midtown-day.webp?v=6db8c2599798','assets/signs/midtown-night.webp?v=41c8c50d5f4e']
+  const crossingFiles=['assets/stories/rescue-day.webp?v=47a4d56e207e','assets/stories/rescue-night.webp?v=785adabf5abf']
   const signCells=[[0,0,0,776],[0,776,36,262],[602,974,36,262],[602,0,36,487],[1204,0,36,487],[1806,0,36,487],[1204,974,261,262],[1806,974,261,262],[602,487,261,487],[1204,487,261,487],[1806,487,261,487],[0,1038,486,262],[602,1236,486,262],[1204,1236,486,262],[1806,1236,36,262]]
   function restSigns(){
     if(cue.hidden)return
@@ -403,7 +403,7 @@
   // HD layers supply every visible pose. Use the bit-exact audio as
   // their clock instead of decoding a second invisible video underneath.
   // The original idle movies remain available for failed sheet decodes.
-  const idleClock='04-Idle-Clock.mp4'
+  const idleClock='assets/video/04-Idle-Clock.mp4'
   let clockEnabled=typeof makeHDDesk==='function'&&location.protocol!=='file:'&&
     !!buddy.canPlayType('audio/mp4; codecs="mp4a.40.2"')
   const usingClock=()=>buddy.getAttribute('src')===idleClock
@@ -519,7 +519,7 @@
         standby.onsuspend=standby.oncanplay=null
         if(standby.currentTime)standby.currentTime=0
       }else{
-        const rows=dark?stageArt.get('desk-night-1.webp'):stageArt.get(stageArt.row('desk',3))
+        const rows=dark?stageArt.get('assets/idle/desk-night-1.webp'):stageArt.get(stageArt.row('desk',3))
         const advance=slowReels?rows?28:8:10
         if(until<advance&&(rows||dark||until<(slowReels?8:6)))warmReel(pending?'rescue':'fly',dark)
       }
@@ -655,7 +655,7 @@ function prepareFlight(mode){
   const task=new Promise((resolve,reject)=>{
     sheet.onload=()=>resolve(sheet)
     sheet.onerror=()=>reject(new Error('Flight artwork unavailable'))
-    sheet.src=mode?'chase-night.webp?v=8b0465c111b6':'chase-day.webp?v=03c8aa0dc739'
+    sheet.src=mode?'assets/stories/chase-night.webp?v=8b0465c111b6':'assets/stories/chase-day.webp?v=03c8aa0dc739'
   }).then(async image=>{
     try{await image.decode()}catch{}
     if(image.naturalWidth!==2560||image.naturalHeight!==2688)throw Error('Incomplete fly sheet')
@@ -1303,8 +1303,8 @@ new ResizeObserver(fitApproach).observe(picture)
       // recovery. Hold the clock until its two earliest HD groups are ready.
       if(dark){
         if(!stageArt.get(mouths[1])||!stageArt.get(groom(true)))await prepareRoom(true)
-        stageArt.load('desk-night-1.webp',3)
-        stageArt.load('nap-switch-1.webp',3)
+        stageArt.load('assets/idle/desk-night-1.webp',3)
+        stageArt.load('assets/idle/nap-switch-1.webp',3)
       }else if(!stageArt.get(mouths[0])||!stageArt.get(groom(false,1))||
                !stageArt.get(stageArt.row('desk',1))){
         await prepareDay()
@@ -1458,7 +1458,7 @@ new ResizeObserver(fitApproach).observe(picture)
   const relay=new Audio()
   const poses=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,17,19,20,13,13,13,13,13,6,6,6,10,10,11,11,11,11,11,11,10,10,0,0,0,0]
   relay.preload='none'
-  relay.src='switch.wav?v=61c741dcff89'
+  relay.src='assets/audio/switch.wav?v=61c741dcff89'
   relay.muted=true
   let clickContext, clickTrack, preparingKeys, takeSource, takeGain
   // On Apple devices use the same native media route as the audible
@@ -1541,7 +1541,7 @@ new ResizeObserver(fitApproach).observe(picture)
   }
   const catTracks=[[0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,8,9,9,10,11,12,13,14,15,16,17,18,19,19,19,19,19,19,19,19,19,20,20,20,20,20,20,20,20,20,20,20,20,21,22,23,24,25,26,27,27,27,27,27,27,27,27,27,28,29,29,27,27,27,27,30,31,32,33,34,35,35,35,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,49,49,49,44,45,46,47,48,49,49,49,49,49,44,45,46,47,48,49,49,50,51,52,53,54,55,56,56,56,57,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,71,71,71,71,66,67,68,69,70,71,71,72,73,74,75,76,77,78,78,78,78,78,79,80,81,81,81,82,83,84,85,86,87,88,89,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,91,91,91,91,91,91,91,91,91,91,91,91,91,91,91,92,92,93,93,93,93,93,93,93,94,95,96,97,98,99,99,99,99,99,99,99,99,99,100,101,101,102,103,104,105,106,107,108,108,108,108,108,108,108,108,108,108,108,108,108,108,108,109,110,111,112,113,114,114,114,114,114,114,114,114,114,114,115,115,115,115,115,115,116,117,118,119,120,121,122,123,123,123,123,123,123,123,123,123,123,124,124,123,123,123,123,123,123,123,123,125,126,127,128,129,130,131,132,133,133,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,6,7,8,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,5,5,5,5,4,4,4,4,3,3,3,3,2,2,2,1,1,1,1,0,0,0,0]]
   const idleFace=el('idleCat'), idleInk=idleFace.getContext('2d')
-  const groom=(night,block=0)=>night?'groom-night.webp':stageArt.row('groom',block)
+  const groom=(night,block=0)=>night?'assets/idle/groom-night.webp':stageArt.row('groom',block)
   let lastCat=-1
   function prepareRoom(mode){
     if(mode)loadNight()
@@ -1731,7 +1731,7 @@ new ResizeObserver(fitApproach).observe(picture)
   function resumeLayers(at){
     if(kind==='rescue'&&at>=14&&at<17.25)return stageArt.load(crossingFiles[+!dark],0).then(Boolean)
     if(kind!=='idle')return true
-    if(!dark)return at>=17?stageArt.load('desk-night-1.webp',0):true
+    if(!dark)return at>=17?stageArt.load('assets/idle/desk-night-1.webp',0):true
     const ready=[]
     if(at>=2.8)ready.push(stageArt.pair(1,0))
     if(at>=8.2)ready.push(stageArt.load(groom(false,2),0))
@@ -1769,8 +1769,8 @@ new ResizeObserver(fitApproach).observe(picture)
     const pausedIdle=quick&&kind==='idle'&&buddy.hasAttribute('src')
     const assets=quick?(pausedIdle?[prepareRoom(!dark)]:[]):[
       hdDesk.prepare(false),hdDesk.prepare(true),
-      stageArt.load('nap-switch-0.webp',0),
-      dark?stageArt.load('nap-switch-1.webp',0):true
+      stageArt.load('assets/idle/nap-switch-0.webp',0),
+      dark?stageArt.load('assets/idle/nap-switch-1.webp',0):true
     ]
     if(!quick&&kind==='idle'&&usingClock())assets.push(stageArt.load(groom(!dark),0))
     if(!quick||pausedIdle||kind==='rescue')assets.push(resumeLayers(queuedTime||buddy.currentTime))
@@ -1825,8 +1825,8 @@ new ResizeObserver(fitApproach).observe(picture)
           // The current exposure is ready. Use the 3.65 s cutaway for the
           // next desk group if imminent, then for an immediate return to day.
           const at=queuedTime||buddy.currentTime
-          if(at>=12&&at<17)stageArt.load('desk-night-1.webp',1)
-          stageArt.load('nap-switch-1.webp',2)
+          if(at>=12&&at<17)stageArt.load('assets/idle/desk-night-1.webp',1)
+          stageArt.load('assets/idle/nap-switch-1.webp',2)
         }
         // Keep the entire paused exposure until the insert can paint.
         clearSides()
@@ -2023,14 +2023,14 @@ new ResizeObserver(fitApproach).observe(picture)
   function fitDayPlate(){
     if(!sceneReady||detailLoading)return
     const base=picture.querySelector('#plates .still')
-    if(!base||base.src.endsWith('/square.webp?v=8d8ed9d9edc4'))return
+    if(!base||base.src.endsWith('/assets/stage/square.webp?v=8d8ed9d9edc4'))return
 
     detailLoading=true
     const high=new Image()
     high.alt=base.alt
     high.className='still'
     high.decoding='async'
-    high.src='square.webp?v=8d8ed9d9edc4'
+    high.src='assets/stage/square.webp?v=8d8ed9d9edc4'
     high.decode().then(()=>{
       if(base.isConnected)base.replaceWith(high)
     }).catch(()=>{}).finally(()=>{detailLoading=false})
