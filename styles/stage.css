@@ -276,6 +276,7 @@ noscript p{padding:10px}noscript a{color:inherit}
 #close:before{content:"";position:absolute;inset:6px;z-index:-1;border-radius:50%;background:#f2d9ac}
 #card .other{padding:0 22px 38px;line-height:1.56;font-size:17px;overflow:auto}
 #card .other h2{font-size:30px;margin-bottom:14px}
+#bio p+p{margin-top:.85em}
 #card .other a{display:block;font-weight:650;font-size:16px;overflow-wrap:anywhere;color:#194564;min-height:45px;padding:10px 0;border-top:1px solid var(--rule)}
 #projects{display:flex;flex-direction:column;min-height:0;flex:1}
 #card .scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a2704366 transparent;border-radius:0 0 20px 20px;padding:14px;flex:1;min-height:0;isolation:isolate}
