@@ -81,8 +81,8 @@ noscript p{padding:10px}noscript a{color:inherit}
   mask-image:linear-gradient(to right,transparent 15%,black 21% 69%,transparent 76%),linear-gradient(to bottom,transparent 28%,black 32% 50%,transparent 53%);
   mask-composite:intersect;
 }
-#remains,#remains::after{position:absolute;inset:0;background:url(../assets/stories/dayfly.png) center/100% 100% no-repeat}
-#remains::after{content:"";background-image:url(../assets/stories/nightfly.png);opacity:var(--night,0)}
+#remains,#remains::after{position:absolute;inset:0;background:url(../assets/stories/day-racer.png?v=68390ff07217) center/100% 100% no-repeat}
+#remains::after{content:"";background-image:url(../assets/stories/night-racer.png?v=07a13b6dc132);opacity:var(--night,0)}
 #theatre.fallen #remains,.cutaway #nap{visibility:visible}
 
 #theatre:is(.story,.cutaway) :is(#channel,#tvDock){visibility:hidden!important}
@@ -91,10 +91,10 @@ noscript p{padding:10px}noscript a{color:inherit}
 .cutaway #rays{display:none}
 
 /* Do not let the rectangular MP4 background cover the silhouette. */
-#theatre[data-scene="fly"] #buddy,
+#theatre[data-scene="racer"] #buddy,
 #theatre[data-scene="rescue"] #buddy{
   mask-composite:add;mask-repeat:no-repeat;mask-position:0 0;
-  mask-image:var(--mask-fly);mask-size:1000% 1000%;
+  mask-image:var(--mask-racer);mask-size:1000% 1000%;
 }
 #theatre[data-scene="rescue"] #buddy{mask-image:var(--mask-rescue);mask-size:1000% 1400%}
 #theatre[data-scene="idle"] #buddy{mask-position:0 0!important}

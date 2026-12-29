@@ -19,7 +19,7 @@ From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and 
 | `assets/curtain/` | Phone and desktop curtain artwork |
 | `assets/signs/` | Day and night tilt sheets |
 | `assets/idle/` | Desk, grooming, meow and lighting transition sheets |
-| `assets/stories/` | Fly chase and UFO foregrounds |
+| `assets/stories/` | Dark Racer yellowjacket chase, landing and UFO foregrounds |
 | `assets/video/` | Animation reels and idle clock |
 | `assets/audio/` | Cat sounds and light switch |
 | `assets/projects/` | Gallery preview and reduced-motion still |
