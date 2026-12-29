@@ -1285,6 +1285,7 @@ new ResizeObserver(fitApproach).observe(picture)
     updateButtons()
   }
   function stopDesk(){
+    clearTimeout(wakeTimer)
     if(pendingSound===buddy)clearPlaybackRequest()
     generation++
     if(!switching)relay.pause()
@@ -1401,15 +1402,48 @@ new ResizeObserver(fitApproach).observe(picture)
     }
     startTake(turn)
   }
-  async function startTake(turn){
+  // Check the same native player after an interruption. Never reload its
+  // source, move the playhead, or take over a deliberate pause.
+  let playTurn=-1, wakeTimer=0, retries=0
+  function playbackWanted(turn,player){
+    return turn===generation&&player===buddy&&entered&&active&&!suspended&&
+      !document.hidden&&!switching&&!detail.open&&!entryPending&&!runIn&&
+      !pendingSound&&!player.ended&&!player.error
+  }
+  function checkPlayback(turn,player){
+    clearTimeout(wakeTimer)
+    if(!playbackWanted(turn,player))return
+    const at=player.currentTime
+    wakeTimer=setTimeout(()=>{
+      if(!playbackWanted(turn,player))return
+      if(!player.paused&&Math.abs(player.currentTime-at)>.04){retries=0;return}
+      if(player.seeking||(!player.paused&&player.readyState<2)){
+        // A seek or network wait is not a lost play request.
+        return
+      }
+      if(retries>=3){askForPlayback(player);return}
+      retries++
+      if(!player.paused)player.pause()
+      startTake(turn,true)
+    },[650,1050,1800,2500][retries])
+  }
+  onBuddy('pause',()=>{
+    if(buddy.paused&&playbackWanted(playTurn,buddy))checkPlayback(playTurn,buddy)
+  })
+  async function startTake(turn,retrying=false){
     const player=buddy
+    if(!playbackWanted(turn,player))return
+    playTurn=turn
+    if(!retrying)retries=0
+    checkPlayback(turn,player)
     try{
       await player.play()
       // Resuming an already playing element does not guarantee a new
       // playing event. Restore the masks and HD layers on its own clock.
       if(turn===generation&&player===buddy&&!player.paused&&!request)revealTake()
     }catch(e){
-      if(turn!==generation||document.hidden||e.name==='AbortError')return
+      if(turn!==generation||player!==buddy||document.hidden||suspended)return
+      if(e.name==='AbortError'){checkPlayback(turn,player);return}
       if(audible&&e.name==='NotAllowedError'){askForPlayback(buddy);return}
       if(buddy.error&&restoreIdle())return
       active=false
@@ -1445,6 +1479,7 @@ new ResizeObserver(fitApproach).observe(picture)
     if(audible&&sceneReady&&active&&!switching&&!detail.open&&!entryPending&&!runIn&&buddy.paused&&buddy.hasAttribute('src'))startTake(generation)
   })
   activity.addEventListener('click',()=>{
+    queuedSwitch=false
     if(switching)endSwitch(true)
     active=!active
     updateButtons()
@@ -1641,10 +1676,18 @@ new ResizeObserver(fitApproach).observe(picture)
       picture.style.transform=''
     }
   }
-  let insertWait=0
+  let insertWait=0, queuedSwitch=false, lastSwitchTap=-Infinity
+  function drainSwitch(){
+    if(!queuedSwitch||switching||insertWait||suspended||document.hidden)return
+    queuedSwitch=false
+    if(!detail.open)changeLight()
+  }
   function closeInsert(){
     clearTimeout(insertWait);insertWait=0
     stage.classList.remove('cutaway');releaseRoom()
+    power.removeAttribute('aria-busy')
+    // Let the current seek and reveal finish before the next zoom.
+    if(queuedSwitch)requestAnimationFrame(drainSwitch)
     terminal.hidden=true
     updateCat()
   }
@@ -1657,7 +1700,7 @@ new ResizeObserver(fitApproach).observe(picture)
     stopKeys()
     clearPush()
     picture.style.transform=''
-    power.removeAttribute('aria-busy')
+    if(!commit||!lightingReady)queuedSwitch=false
     switching=false
     stageArt.hold(false)
     const before=dark, at=queuedTime||buddy.currentTime
@@ -1972,7 +2015,16 @@ new ResizeObserver(fitApproach).observe(picture)
       }
     }).catch(failed)
   }
-  power.addEventListener('click',changeLight)
+  power.addEventListener('click',()=>{
+    if(!sceneReady||detail.open||suspended||document.hidden||queuedSwitch)return
+    // Ignore the second edge of a double tap. One later tap requests
+    // a return, even while the replacement video is still seeking.
+    const now=performance.now()
+    if(switching||insertWait){
+      if(now-lastSwitchTap>320)queuedSwitch=true
+    }else changeLight()
+    lastSwitchTap=now
+  })
   // Direct links let both lighting modes be reviewed at the same scale.
   const signs=new URLSearchParams(location.search).get('signs')
   const previewSigns=signs==='night'||signs==='spotlight'||signs==='neon'
@@ -2063,10 +2115,11 @@ new ResizeObserver(fitApproach).observe(picture)
     else {fitDayPlate();refreshSignScale()}
   })
   window.addEventListener('techsquare:menu',()=>{
+    queuedSwitch=false
     if(switching)endSwitch(true)
     stopDesk()
   })
-  el('closer').addEventListener('click',()=>{if(switching){endSwitch(true);settle()}setZoom(!zoom)})
+  el('closer').addEventListener('click',()=>{queuedSwitch=false;if(switching){endSwitch(true);settle()}setZoom(!zoom)})
   detail.addEventListener('close',settle)
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!detail.open){if(zoom)setZoom(false)}
@@ -2074,6 +2127,7 @@ new ResizeObserver(fitApproach).observe(picture)
   function suspendStage(){
     if(suspended)return
     suspended=true
+    clearTimeout(wakeTimer)
     cancelObservation()
     if(switching){pauseSwitch?.();return}
     generation++
@@ -2086,6 +2140,7 @@ new ResizeObserver(fitApproach).observe(picture)
   function resumeStage(){
     if(document.hidden||!suspended)return
     suspended=false
+    if(queuedSwitch)requestAnimationFrame(drainSwitch)
     if(switching){resumeSwitch?.();return}
     if(!entered||!active||detail.open)return
     // Repaint even when the returned media time is still on the same pose.
@@ -2100,9 +2155,11 @@ new ResizeObserver(fitApproach).observe(picture)
     settle()
   }
   document.addEventListener('visibilitychange',()=>document.hidden?suspendStage():resumeStage())
+  document.addEventListener('freeze',suspendStage)
+  document.addEventListener('resume',resumeStage)
   window.addEventListener('pagehide',suspendStage)
   window.addEventListener('pageshow',resumeStage)
-  motion.addEventListener('change',()=>{if(motion.matches){restSigns();if(switching)endSwitch(true);active=false;stopDesk();updateButtons()}})
+  motion.addEventListener('change',()=>{if(motion.matches){queuedSwitch=false;restSigns();if(switching)endSwitch(true);active=false;stopDesk();updateButtons()}})
   window.addEventListener('techsquare:prime',()=>{
     // Keep user activation on the native player. The idle clock starts
     // separately when the curtains finish, including on a slow script load.
