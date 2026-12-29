@@ -73,12 +73,12 @@
   function askForPlayback(media){
     pendingSound=media
     if(media===film){
+      clearTimeout(resumeTimer)
       clearTimeout(timeout)
       cancelAnimationFrame(handle)
       el('preparing').hidden=true
     }
-    startSound.querySelector('span').textContent=media===film&&!hasPlayed?'Start with sound':'Resume with sound'
-    startSound.hidden=false
+    startSound.hidden=media!==film||hasPlayed
   }
   function clearPlaybackRequest(){
     pendingSound=null
@@ -1324,6 +1324,7 @@ new ResizeObserver(fitApproach).observe(picture)
     const player=pendingSound
     clearPlaybackRequest()
     if(player===film&&state==='playing'&&introReady){
+      retryAt=-1
       track()
       watchdog()
       playIntro()
@@ -1897,6 +1898,7 @@ new ResizeObserver(fitApproach).observe(picture)
     el('retry').hidden=!['assets','media error','stalled','blocked'].includes(reason)
     version++
     introReady=false
+    clearTimeout(resumeTimer)
     state='ready'
     clearTimeout(timeout)
     cancelAnimationFrame(handle)
@@ -1993,17 +1995,42 @@ new ResizeObserver(fitApproach).observe(picture)
     if(zoom&&changed)setZoom(true)
     else fitDayPlate()
   })
+  // An OS interruption can pause a fully buffered player before its first
+  // visible exposure. Retry from the current time and back off if the
+  // OS keeps interrupting. Only a policy refusal needs a trusted gesture.
+  let resumeTimer, retryAt=-1, retryDelay=120, replacingMovie=false
+  function canRunIntro(){
+    return introReady&&state==='playing'&&!document.hidden&&!pendingSound&&
+      !replacingMovie&&!film.ended&&!film.error
+  }
+  function interrupted(){
+    if(!canRunIntro())return
+    const id=playAttempt
+    retryDelay=Math.abs(film.currentTime-retryAt)<.25?Math.min(3000,retryDelay*2):120
+    clearTimeout(resumeTimer)
+    resumeTimer=setTimeout(()=>{
+      if(id!==playAttempt||!canRunIntro())return
+      retryAt=film.currentTime
+      playIntro()
+    },retryDelay)
+  }
+  film.addEventListener('pause',()=>{
+    if(film.paused)interrupted()
+  })
   async function playIntro(){
-    if(!introReady||state!=='playing'||document.hidden||pendingSound===film)return
-    const token=version, id=++playAttempt
-    const valid=()=>token===version&&id===playAttempt&&!document.hidden
+    if(!canRunIntro())return
+    const token=version, id=++playAttempt, at=film.currentTime
+    const valid=()=>token===version&&id===playAttempt&&canRunIntro()
+    clearTimeout(resumeTimer)
+    // Some engines leave play() pending without firing pause or rejecting.
+    resumeTimer=setTimeout(()=>{
+      if(valid()&&film.currentTime===at&&(film.paused||film.readyState>=3))interrupted()
+    },2200)
     try{await film.play()}catch(error){
-      if(!valid()||error.name==='AbortError')return
-      if(audible&&error.name==='NotAllowedError'){
-        askForPlayback(film)
-        return
-      }
-      if(valid())finish('blocked')
+      if(!valid())return
+      if(error.name==='AbortError'){interrupted();return}
+      if(error.name==='NotAllowedError'){askForPlayback(film);return}
+      finish('blocked')
     }
   }
   // Complete-file fallback for local playback, weak links and browsers
@@ -2120,7 +2147,8 @@ new ResizeObserver(fitApproach).observe(picture)
     const media=new MediaSource()
     const opened=eventOnce(media,'sourceopen',signal)
     attachMovie(media)
-    await opened
+    const openTimer=setTimeout(()=>control.abort(),4000)
+    try{await opened}finally{clearTimeout(openTimer)}
     const track=media.addSourceBuffer(format)
     media.duration=7.168
     const response=await fetch('curtain-stream.mp4?v=8142ca7d37a8',{signal,priority:'high'})
@@ -2151,7 +2179,7 @@ new ResizeObserver(fitApproach).observe(picture)
       // video several seconds early throttles its first frame callbacks.
       if(!started&&!done){
         const loaded=bytes+block
-        const speed=Math.min(rate,loaded/Math.max(1,performance.now()-start))
+        const speed=Math.min(rate||stageArt.rate()||Infinity,loaded/Math.max(1,performance.now()-start))
         // The next independent packets begin at 3.92 s and 5.92 s.
         // Cap outstanding bytes as well as estimated transfer time.
         const threshold=size-Math.min(4100000,speed*2800)
@@ -2183,36 +2211,26 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!started||film.buffered.end(0)<7.12)throw Error('Incomplete media timeline')
     media.endOfStream()
     stream=null
-    stageArt.ahead()
+    if(hasPlayed)stageArt.ahead()
     ready()
   }
   async function loadOpening(token){
     if(film.getAttribute('src')&&!film.error){film.currentTime=0;return}
     if(location.protocol==='file:'||film.error)return bufferMaster()
-    await Promise.all([plateTask,stageArt.load('wings.webp',0),stageArt.load('entrances.webp',0),prepareRoom(false)])
-    if(version!==token)return
     const rate=stageArt.rate()
-    if(rate<900||navigator.connection?.saveData){
-      // Only the first desk and cat group is visible during the opening.
-      // Let the second load alongside local playback if measured headroom
-      // is sufficient. Slow and unknown links keep the extra safety buffer.
-      await stageArt.pair(1,0)
-      if(version!==token)return
-      return bufferMaster()
-    }
+    if(navigator.connection?.saveData)return bufferMaster()
     if(!window.MediaSource||!MediaSource.isTypeSupported?.(format)||
        !window.ReadableStream||!window.AbortController)return bufferMaster()
-    // The larger second cat strip is needed soon after the opening.
-    // Reserve the handoff even if throughput collapses during playback.
-    stageArt.load(groom(false,1),1)
     const control=stream=new AbortController()
     return new Promise(resolve=>{
       deliver(control,rate,resolve).catch(async()=>{
         if(stream!==control||token!==version){resolve();return}
         const at=film.currentTime
+        replacingMovie=true
         film.pause()
         detachStream()
         await bufferMaster()
+        if(version===token)replacingMovie=false
         if(version===token&&introReady){
           film.currentTime=at
           playIntro()
@@ -2232,6 +2250,8 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!sceneReady)loadPlate()
     stage.classList.remove('unavailable')
     hasPlayed=false
+    replacingMovie=false
+    retryAt=-1
     endSwitch(false,true)
     const token=++version
     stopDesk()
@@ -2257,28 +2277,27 @@ new ResizeObserver(fitApproach).observe(picture)
     if(!wings){finish('assets');return}
     el('hotspots').inert=true
     film.muted=!audible
-    const filmReady=loadOpening(token)
     // Count completed decodes. Slow downloads are progress, not playback stalls.
     let decoded=0
     function markReady(){
       if(version!==token)return
       watchdog()
       decoded++
-      if(!openingRequest)loading.textContent=decoded<10?'Setting the stage · '+decoded+'/10':'Starting the show…'
+      if(!loading.textContent.startsWith('Loading intro'))loading.textContent=decoded<10?'Setting the stage · '+decoded+'/10':'Starting the show…'
     }
     try{
+      // Start the master alongside the stage. Keep the full-resolution
+      // layers and first desk pose as hard prerequisites for playback.
+      const filmReady=loadOpening(token)
       const sets=wings.start(()=>version===token,markReady,filmReady,plateTask)
-      await Promise.all([sets,filmReady,Promise.resolve(plateTask).then(markReady)])
-      if(version!==token)return
-      const rate=stageArt.rate()
-      const first=stream?prepareRoom(false):prepareDay()
-      // Unknown or slow connection: buffer both early groups before motion.
-      if(rate<900||navigator.connection?.saveData){
-        await first
-        await stageArt.pair(1,0)
-      }
+      const room=Promise.all([hdDesk.prepare(false),stageArt.load(groom(false),0)])
+      await Promise.all([sets,filmReady,room,Promise.resolve(plateTask).then(markReady)])
       if(version!==token)return
       if(!sceneReady){finish('assets');return}
+      // A second idle group is first needed ten seconds from now.
+      // Prioritize it before the interactive mouth and later idle poses.
+      stageArt.pair(1,1)
+      stageArt.load(mouths[0],2)
     }catch(e){if(version===token)finish('assets');return}
     if(version!==token)return
     // At fractional scale dismissing the label can trigger a full GPU
@@ -2311,7 +2330,12 @@ new ResizeObserver(fitApproach).observe(picture)
     stopDesk()
   })
   film.addEventListener('playing',()=>{
-    if(state==='playing'){el('preparing').hidden=true;hasPlayed=true;watchdog()}
+    if(state==='playing'&&introReady&&!film.paused){
+      if(!hasPlayed&&!stream)stageArt.ahead()
+      el('preparing').hidden=true
+      hasPlayed=true
+      watchdog()
+    }
   })
   film.addEventListener('progress',watchdog)
   film.addEventListener('ended',()=>finish('ended'))
